@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>local.partif.full</string>
+    <key>CFBundleDisplayName</key><string>partif</string>
+    <key>CFBundleName</key><string>partif</string>
+    <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
+    <key>CFBundleLocalizations</key><array><string>zh_CN</string></array>
+    <key>CFBundleIconFile</key><string>partif.icns</string>
+    <key>CFBundleExecutable</key><string>partif</string>
+    <key>CFBundleShortVersionString</key><string>5.1.0</string>
+    <key>CFBundleVersion</key><string>32</string>
+    <key>CFBundleDocumentTypes</key>
+    <array><dict>
+        <key>CFBundleTypeName</key><string>图片、PDF 或文本</string>
+        <key>CFBundleTypeRole</key><string>Viewer</string>
+        <key>LSHandlerRank</key><string>Alternate</string>
+        <key>LSItemContentTypes</key>
+        <array>
+            <string>public.png</string><string>public.jpeg</string><string>public.heic</string>
+            <string>public.heif</string><string>public.tiff</string><string>org.webmproject.webp</string>
+            <string>com.adobe.pdf</string><string>public.plain-text</string>
+        </array>
+    </dict></array>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSQuitAlwaysKeepsWindows</key><false/>
+    <key>NSHumanReadableCopyright</key><string>partif · 本机离线打码</string>
+</dict>
+</plist>
