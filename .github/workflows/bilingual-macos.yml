@@ -1,0 +1,30 @@
+name: Bilingual macOS candidate
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Portable bilingual checks
+        run: python3 Tests/i18n.py
+      - name: Build app, CLI and local MCP server
+        run: |
+          bash build.sh "$RUNNER_TEMP/partif-build"
+          bash build-cli.sh "$RUNNER_TEMP/partif-build"
+          bash build-agent.sh "$RUNNER_TEMP/partif-build"
+      - name: Packaged application self-test
+        run: "$RUNNER_TEMP/partif-build/partif.app/Contents/MacOS/partif --self-test"
+      - name: CLI bilingual help contract
+        run: |
+          "$RUNNER_TEMP/partif-build/partif-cli" --help > "$RUNNER_TEMP/cli-help.json"
+          python3 -c 'import json,os; p=json.load(open(os.environ["RUNNER_TEMP"]+"/cli-help.json")); assert "example_zh_Hans" in p and p["example"]["instruction"].startswith("Hide ")'
+      - name: Existing source and fixture tests
+        run: bash Tests/run.sh "$RUNNER_TEMP/partif-tests"
+

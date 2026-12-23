@@ -286,7 +286,7 @@ extension Desk {
     keepMenu.isEnabled = !busy && !jobs.hasCorrections && detected != nil
     keepMenu.toolTip = "选必留标签，或在指令末尾加「，保留日期和金额」。缺少标签时拦截。"
     keepMenu.setAccessibilityIdentifier("partif.keep")
-    let status = TaskStatusLabel(labelWithString: jobs.status)
+    let status = TaskStatusLabel(labelWithString: T(jobs.status))
     status.frame = CGRect(x: x, y: l.command + 117, width: l.w, height: 24)
     status.textColor = jobs.failed ? .systemRed : .labelColor
     status.font = .systemFont(ofSize: 13, weight: .medium)

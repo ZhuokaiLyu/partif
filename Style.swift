@@ -59,7 +59,7 @@ func text(
     .font: NSFont.systemFont(ofSize: size, weight: weight), .foregroundColor: color,
     .paragraphStyle: style,
   ]
-  let val = NSAttributedString(string: str, attributes: attributes)
+  let val = NSAttributedString(string: T(str), attributes: attributes)
   let h = ceil(
     val.boundingRect(with: NSSize(width: r.width, height: 1000), options: options).height)
   let adjust = wrap ? 0 : max(0, floor((r.height - h) / 2))
@@ -234,7 +234,7 @@ final class Action: NSButton {
     focusRingType = .exterior
     target = self
     action = #selector(clicked)
-    setAccessibilityLabel(name)
+    setAccessibilityLabel(T(name))
   }
   required init?(coder: NSCoder) { fatalError() }
   @objc func clicked() { if isEnabled { onTap?() } }
@@ -284,7 +284,7 @@ final class Action: NSButton {
     }
     let destructive = icon == "trash" || self.title == "清空"
     if icon == "trash" { plate(CGRect(x: 0, y: b.midY - 8, width: 1, height: 16), C.line) }
-    let title = displayTitle ?? self.title
+    let title = T(displayTitle ?? self.title)
     let active = look == .active || look == .chosen
     let strong = look == .filled
     let radius: CGFloat = b.height > 42 ? 12 : 8

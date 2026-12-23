@@ -16,7 +16,7 @@ extension Desk {
       "arrow.down.right.and.arrow.up.left": "适应窗口  ⌘0",
       "arrow.up.left.and.arrow.down.right": "适应窗口  ⌘0",
     ]
-    b.toolTip = tip[sf] ?? title
+    b.toolTip = T(tip[sf] ?? title)
     if title.isEmpty { b.setAccessibilityLabel(b.toolTip) }
     addSubview(b)
     return b

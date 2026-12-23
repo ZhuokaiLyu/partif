@@ -12,8 +12,8 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "5.1.0-rc.17"
-SWIFT = """Evidence EvidenceUI Feedback Agent Application Artwork Batch Check CommandLine Desk Detect Finish Gestures Icon
+VERSION = "5.1.0-rc.18"
+SWIFT = """Localization Evidence EvidenceUI Feedback Agent Application Artwork Batch Check CommandLine Desk Detect Finish Gestures Icon
            Output Pixel Preferences Style Task TaskDesk TaskView Handoff Repair Patterns Tools Workspace""".split()
 BUILD = ["build.sh", "build-cli.sh", "build-agent.sh"]
 APP = "partif.app/Contents/"
@@ -35,10 +35,11 @@ def require(ok, note):
 
 
 def manifests():
-    source = {"README.md", "CONTRIBUTING.md", "partif使用说明.txt", ".gitignore",
+    source = {"README.md", "README.zh-CN.md", "CONTRIBUTING.md", "partif使用说明.txt", ".gitignore",
               "scripts/release.py", "App.entitlements", "Info.plist", "Alpine.png",
               "partif.icns", "Tests/booking.png", "docs/Release.md", "docs/Tests.md",
-              "docs/English.md", "docs/try.html", *BUILD, *DOCS, *PROFILES}
+              "docs/English.md", "docs/Install.en.md", "docs/try.html", *BUILD, *DOCS, *PROFILES,
+              ".github/workflows/bilingual-macos.yml"}
     source.update({"NOTICE.md", "docs/Install.md", "docs/drag.svg", "docs/security.svg",
                    ".github/ISSUE_TEMPLATE/config.yml", ".github/ISSUE_TEMPLATE/experience.md",
                    "scripts/dmg.sh", "scripts/guide.py"})
@@ -53,7 +54,7 @@ def manifests():
                   chat_cards.py chat_mixed.py record_layouts.py ordinary.py
                   agent.py background.py boundary.py fixtures.py independent.py styles.py workflow.py receipts.py fields.py support.py delivery.py
                   Disclosure.swift disclosure.py adjacent.py cents.py HandoffTests.swift handoff.sh handoff.py handoff_holdout.py
-                  run.sh scenes.sh screens.sh vision.sh""".split())
+                  run.sh scenes.sh screens.sh vision.sh i18n.py i18n-fixtures.json""".split())
     return {"source": source, "macOS-arm64": DOCS | APP_FILES | {"partif使用说明.txt"},
             "cli-macOS-arm64": DOCS | {CLI}, "agent-macOS-arm64": DOCS | PROFILES | {AGENT}}
 
@@ -150,7 +151,7 @@ def run(args, temp):
     if args.git_ref:
         check_tree(args.git_ref, files)
     version = plistlib.loads(files["Info.plist"])["CFBundleShortVersionString"]
-    require(plistlib.loads(files["Info.plist"])["CFBundleVersion"] == "32", "wrong build")
+    require(plistlib.loads(files["Info.plist"])["CFBundleVersion"] == "33", "wrong build")
     require(version == VERSION.split("-")[0], "wrong release version in Info.plist")
     if args.bin:
         binaries = args.bin.resolve()

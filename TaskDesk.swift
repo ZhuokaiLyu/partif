@@ -78,8 +78,9 @@ final class TaskSession {
     3. 请助手刷新工具列表，核对 partif_submit 说明中的模式（\(profile.mode.rawValue)）和常用款（\(profile.favorite)）。未确认前，请勿假定偏好已生效。
     """
   }
-  var defaultCommand: String { Brief.supportExample }
+  var defaultCommand: String { AppLanguage.isEnglish ? Brief.englishSupportExample : Brief.supportExample }
   init() {
+    field.stringValue = defaultCommand
     if let data = UserDefaults.standard.data(forKey: Self.policyKey) {
       profile = (try? StyleProfile.decode(data)) ?? .basic
       field.stringValue = defaultCommand

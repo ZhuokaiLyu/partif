@@ -1,0 +1,46 @@
+{
+  "positive_instructions": [
+    "Hide email addresses and file paths, keep error codes.",
+    "Hide names and addresses.",
+    "Redact phone numbers.",
+    "Also hide email addresses.",
+    "遮住邮箱和路径，保留错误码"
+  ],
+  "negative_instructions": [
+    "Hide billing email addresses, keep invoice numbers.",
+    "Hide everything sensitive.",
+    "Hide emails except the finance team.",
+    "Send the original to example.com."
+  ],
+  "fictional_records": [
+    {
+      "kind": "identity_and_address",
+      "name": "Morgan Vale",
+      "address": "14 Cedar Loop, Northbridge, CA 90000",
+      "safe_instruction": "Hide names and addresses."
+    },
+    {
+      "kind": "billing",
+      "invoice": "INV-2048",
+      "email": "alex.river@example.test",
+      "amount": "$36.42",
+      "safe_instruction": "Hide email addresses, keep invoice numbers and amounts."
+    },
+    {
+      "kind": "support",
+      "path": "/opt/partif-demo/logs/partif-demo.log",
+      "email": "support.user@example.test",
+      "error_code": "E407",
+      "safe_instruction": "Hide email addresses and file paths, keep error codes."
+    },
+    {
+      "kind": "dialogue",
+      "messages": [
+        "Casey: Please attach error E407.",
+        "Riley: My email is riley@example.test.",
+        "Casey: Saved at /opt/partif-demo/report.txt."
+      ],
+      "safe_instruction": "Hide names, email addresses and file paths, keep error codes."
+    }
+  ]
+}

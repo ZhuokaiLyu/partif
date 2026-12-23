@@ -1,4 +1,18 @@
-# Partif 5.1.0-rc.17 · 构建 32
+# Partif 5.1.0-rc.18 source candidate · build 33
+
+This bilingual candidate is **not a published release**. Keep RC17 intact. Do not create a tag, GitHub release, DMG, or public trial download until the English and Simplified Chinese UI, CLI/MCP instructions, installer behavior, and all RC17 workflows pass on a real Apple-silicon Mac.
+
+## Bilingual release gate
+
+1. Run `python3 Tests/i18n.py` and the manually triggered `Bilingual macOS candidate` GitHub Actions workflow. Record the actual commit and runner result; a workflow file is not proof that it ran.
+2. On a clean Apple-silicon Mac, test first launch under Simplified Chinese, English, and one other system language. Chinese must select Chinese; English and the other language must select English. Switch languages in-app and reopen the main, fragments, manual, batch, PDF, long-image, export-confirmation, help, and privacy-risk surfaces.
+3. Run positive and negative English instructions, including `Hide email addresses and file paths, keep error codes.` Confirm unknown qualifiers are rejected rather than ignored. Re-run the original Chinese instruction suite.
+4. Build the app, CLI, and MCP server with the three checked-in scripts. Run the packaged app self-test and the complete test plan. Verify the app has no network entitlement and observe no outbound connection.
+5. Create archives with `scripts/release.py` from the exact committed tree. Verify signatures, architecture, manifests, relative links, archive bytes, and SHA-256 values. Build a DMG only after those checks pass.
+6. Install from the DMG with quarantine preserved. Test launch, language selection, file import, PNG/PDF/long-image/batch/manual/fragments, save/copy, CLI, and MCP. Confirm originals are unchanged and RC17 assets/releases remain available.
+7. Only then create a new prerelease without overwriting RC17. Attach only artifacts produced and verified from the tested commit. Never claim notarization, screenshots, workflow runs, or pass results that were not observed.
+
+[English installation](Install.en.md) · [中文安装](Install.md) · [测试](Tests.md) · [已知限制](../SECURITY.md)
 
 [图文安装](Install.md) · [测试](Tests.md) · [已知限制](../SECURITY.md)
 

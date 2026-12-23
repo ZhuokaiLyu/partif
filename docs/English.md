@@ -1,8 +1,10 @@
 # Partif · Offline redaction for macOS
 
+> The maintained English overview is now the repository [README](../README.md), with a separate [installation guide](Install.en.md). This page retains detailed RC17 workflow notes. RC18 bilingual source is a candidate, not a published or real-Mac-verified release.
+
 [Download RC17 for Apple silicon](https://github.com/ZhuokaiLyu/partif/releases/download/v5.1.0-rc.17/Partif-5.1.0-rc.17-arm64.dmg) · [Illustrated installation guide](Install.md) · [Checksums and optional utilities](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.17)
 
-Chinese interface, macOS 14+ target. Copy partif.app from the disk image into Applications. The build is ad hoc signed and not notarized. macOS may block it. Verify its origin and checksum and follow [Apple’s guidance](https://support.apple.com/en-us/102445). Stop if macOS reports damage or malware. Never disable system protections.
+RC17 has a Chinese interface. The RC18 source candidate adds English and Simplified Chinese with system-based selection and an in-app switch. Target: macOS 14+. Builds are ad hoc signed and not notarized. macOS may block them. Verify origin and checksum and follow [Apple’s guidance](https://support.apple.com/en-us/102445). Stop if macOS reports damage or malware. Never disable system protections.
 
 For one PNG, use 仅公开所选 (⇧⌘E). Select one to four **public** regions. Preview the final image, check the edges, confirm, then save or copy. The optional disclosure note is based on your choices and cannot establish safety. The main window retains automatic detection, batch and manual editing, PDF and text. Always inspect every output before sharing.
 

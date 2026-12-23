@@ -80,13 +80,13 @@ final class EvidenceView: NSView {
     super.init(frame:frame)
     let green = NSColor(0x176753)
     func button(_ b:NSButton,_ s:String,_ x:Int,_ y:Int,_ w:Int,_ action:Selector,_ primary:Bool=false) {
-      b.title = s; b.target = self; b.action = action
+      b.title = T(s); b.target = self; b.action = action
       b.frame = CGRect(x:x,y:y,width:w,height:36); b.bezelStyle = .rounded; b.controlSize = .large
       if primary { b.bezelColor = green }
       addSubview(b)
     }
     func label(_ v:NSTextField,_ s:String,_ x:Int,_ y:Int,_ w:Int,_ h:Int,_ pt:CGFloat,_ wt:NSFont.Weight) {
-      v.stringValue = s; v.font = .systemFont(ofSize:pt,weight:wt)
+      v.stringValue = T(s); v.font = .systemFont(ofSize:pt,weight:wt)
       v.frame = CGRect(x:x,y:y,width:w,height:h); addSubview(v)
     }
     func menu(_ v:NSPopUpButton,_ name:String,_ items:[String],_ x:Int,_ y:Int,_ w:Int,_ action:Selector) {

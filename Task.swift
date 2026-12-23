@@ -11,14 +11,24 @@ struct Brief {
     "姓名", "电话", "日期", "时间", "金额", "合计", "总计", "入住", "房型", "订单号", "错误码", "错误代码", "版本", "项目", "数量",
     "单价", "合计金额", "Total", "Date", "Error", "发票号",
   ]
+  static let englishLabels: [String: String] = [
+    "name": "姓名", "names": "姓名", "phone": "电话", "phone number": "电话", "phone numbers": "电话",
+    "date": "日期", "dates": "日期", "time": "时间", "times": "时间", "amount": "金额", "amounts": "金额",
+    "total": "合计", "totals": "合计", "check-in": "入住", "check in": "入住", "room type": "房型",
+    "order number": "订单号", "order numbers": "订单号", "error code": "错误码", "error codes": "错误码",
+    "version": "版本", "versions": "版本", "item": "项目", "items": "项目", "quantity": "数量",
+    "quantities": "数量", "unit price": "单价", "unit prices": "单价", "total amount": "合计金额",
+    "total amounts": "合计金额", "invoice number": "发票号", "invoice numbers": "发票号"
+  ]
   var keepSuffix: String { keep.isEmpty ? "" : "，保留" + keep.joined(separator: "、") }
   var request: String { "遮住" + scope + keepSuffix }
 
   // Reject mismatching duplicates rather than letting one channel replace the other.
   mutating func acceptKeep(_ value: Any?) -> Bool {
     guard let value else { return true }
-    guard let names = value as? [String], names.count <= 8,
-      Set(names).count == names.count, Set(names).isSubset(of: Set(Self.labels)),
+    guard let supplied = value as? [String], supplied.count <= 8 else { return false }
+    let names = supplied.map { Self.englishLabels[$0.lowercased()] ?? $0 }
+    guard Set(names).count == names.count, Set(names).isSubset(of: Set(Self.labels)),
       keep.isEmpty || Set(keep) == Set(names)
     else { return false }
     keep = names
@@ -31,8 +41,122 @@ struct Brief {
   var policy: Policy { targets.isEmpty ? Policy() : Policy(kinds: Set(targets)) }
   var scope: String { targets.isEmpty ? "常规隐私" : targets.map(\.rawValue).joined(separator: "、") }
   var command: String { "用" + finish.caption + request }
+  static func englishName(_ kind: Kind) -> String {
+    switch kind {
+    case .phone: return "phone numbers"; case .mail: return "email addresses"
+    case .numbers: return "long ID numbers"; case .field: return "names and addresses"
+    case .credential: return "accounts and secrets"; case .ip: return "IPv4 addresses"
+    case .face: return "faces"; case .code: return "QR codes and barcodes"
+    case .word: return "custom terms"; case .layout: return "fixed positions"
+    case .name: return "names"; case .address: return "addresses"; case .path: return "file paths"
+    case .quote: return "quoted display names"
+    }
+  }
+  var scopeEnglish: String { targets.isEmpty ? "standard private data" : targets.map(Self.englishName).joined(separator: ", ") }
+  var keepEnglish: [String] { keep.map { value in
+    Self.englishLabels.first(where: { $0.value == value })?.key ?? value
+  } }
+  var commandEnglish: String {
+    "Hide " + scopeEnglish + (keepEnglish.isEmpty ? "" : ", keep " + keepEnglish.joined(separator: ", ")) + "."
+  }
   static let supportExample = "遮住邮箱和路径，保留错误码"
   static let example = "用海蓝雾墨遮住姓名和电话"
+  static let englishSupportExample = "Hide email addresses and file paths, keep error codes."
+
+  static let englishKinds: [String: String] = [
+    "standard private data": "常规隐私", "standard privacy": "常规隐私",
+    "name": "姓名", "names": "姓名", "person names": "姓名",
+    "quoted display name": "引用昵称", "quoted display names": "引用昵称", "reply names": "引用昵称",
+    "address": "地址", "addresses": "地址", "postal address": "地址", "postal addresses": "地址",
+    "phone": "电话", "phones": "电话", "phone number": "电话", "phone numbers": "电话",
+    "email": "邮箱", "emails": "邮箱", "email address": "邮箱", "email addresses": "邮箱",
+    "file path": "路径", "file paths": "路径", "path": "路径", "paths": "路径",
+    "face": "人脸", "faces": "人脸", "qr code": "二维码", "qr codes": "二维码", "barcode": "二维码", "barcodes": "二维码",
+    "long number": "长号码", "long numbers": "长号码", "id number": "长号码", "id numbers": "长号码",
+    "account": "账号", "accounts": "账号", "account and secret": "账号", "accounts and secrets": "账号",
+    "credential": "账号", "credentials": "账号", "secret": "账号", "secrets": "账号",
+    "ipv4": "ipv4", "ipv4 address": "ipv4", "ipv4 addresses": "ipv4"
+  ]
+  private static let englishStyles: [String: String] = [
+    "black": "黑色", "ocean blue": "海蓝", "pine green": "松绿", "vermilion": "朱红",
+    "iris purple": "鸢紫", "amber": "琥珀", "white": "白色", "solid": "纯色",
+    "solid fill": "纯色", "tape": "胶带", "frosted ink": "雾墨", "dry brush": "飞白",
+    "paper": "素笺", "pixels": "像素", "pixel": "像素"
+  ]
+  private static func englishList(_ source: String, table: [String: String]) throws -> [String] {
+    let normalized = source.lowercased().replacingOccurrences(of: "&", with: " and ")
+    let tokens = normalized.components(separatedBy: ",").flatMap {
+      $0.components(separatedBy: " and ")
+    }.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    guard !tokens.isEmpty else { throw Issue("Unsupported or incomplete English instruction.") }
+    let values = tokens.compactMap { table[$0] }
+    guard values.count == tokens.count else { throw Issue("Unsupported or incomplete English instruction.") }
+    return values
+  }
+  private static func englishStyle(_ source: String) throws -> [String] {
+    var rest = source.lowercased().trimmingCharacters(in: .whitespaces)
+    var values = [String]()
+    while !rest.isEmpty && values.count < 2 {
+      guard let key = englishStyles.keys.sorted(by: { $0.count > $1.count }).first(where: {
+        rest == $0 || rest.hasPrefix($0 + " ")
+      }), let value = englishStyles[key] else {
+        throw Issue("Specify one supported color and one supported texture only.")
+      }
+      values.append(value)
+      rest.removeFirst(key.count)
+      rest = rest.trimmingCharacters(in: .whitespaces)
+    }
+    guard rest.isEmpty, !values.isEmpty else {
+      throw Issue("Specify one supported color and one supported texture only.")
+    }
+    return values
+  }
+  private static func canonicalEnglish(_ input: String) throws -> String? {
+    var s = input.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard s.unicodeScalars.allSatisfy({ $0.value < 128 }) else { return nil }
+    while s.last == "." || s.last == "!" { s.removeLast() }
+    s = s.lowercased().replacingOccurrences(of: "  ", with: " ")
+    if s.hasPrefix("change to ") || s.hasPrefix("switch to ") {
+      let raw = s.hasPrefix("change to ") ? String(s.dropFirst(10)) : String(s.dropFirst(10))
+      let parts = try englishStyle(raw)
+      guard parts.count <= 2 else { throw Issue("Specify one color and one texture only.") }
+      return "换成" + parts.joined()
+    }
+    var revision = false
+    if s.hasPrefix("also ") { revision = true; s.removeFirst(5) }
+    var style = ""
+    if s.hasPrefix("use "), let range = s.range(of: " to ") {
+      let raw = String(s[s.index(s.startIndex, offsetBy: 4)..<range.lowerBound])
+      let parts = try englishStyle(raw)
+      guard parts.count <= 2 else { throw Issue("Specify one color and one texture only.") }
+      style = parts.joined()
+      s = String(s[range.upperBound...])
+    }
+    let verbs = ["hide ", "redact ", "cover ", "mask "]
+    guard let verb = verbs.first(where: { s.hasPrefix($0) }) else {
+      throw Issue("Use 'Hide …' or 'Redact …'. Unsupported conditions are never ignored.")
+    }
+    s.removeFirst(verb.count)
+    var keep: String?
+    for separator in [", keep ", ", preserve ", " and keep ", " and preserve "] {
+      if let range = s.range(of: separator) {
+        keep = String(s[range.upperBound...]); s = String(s[..<range.lowerBound]); break
+      }
+    }
+    let targets = try englishList(s, table: englishKinds)
+    guard targets.count == 1 || !targets.contains("常规隐私") else {
+      throw Issue("Do not combine standard private data with specific categories.")
+    }
+    var result = (revision ? "再遮住" : (style.isEmpty ? "遮住" : "用" + style + "遮住")) + targets.joined(separator: "和")
+    if let keep {
+      let labels = try englishList(keep, table: englishLabels)
+      result += "，保留" + labels.joined(separator: "和")
+    }
+    return result
+  }
+  static func canonical(_ text: String) throws -> String {
+    try canonicalEnglish(text) ?? text
+  }
   // The 用 in 引用昵称 is part of the category, never a finish directive.
   static func styleSyntax(_ text: String) -> String {
     Policy.normalized(text).replacingOccurrences(of:"引用昵称",with:"回复昵称")
@@ -48,6 +172,7 @@ struct Brief {
   // Revisions can only add scope or replace the finish. Never interpret a
   // request to exclude content or remove a category implicitly.
   static func resolve(_ text: String, previous: Brief?) throws -> Brief {
+    let text = try canonical(text)
     guard let previous, text.utf8.count <= 512 else { return try parse(text) }
     let s = Policy.normalized(text)
     if s.hasPrefix("换成") || s.hasPrefix("改成") {
@@ -77,6 +202,7 @@ struct Brief {
     return try parse(text)
   }
   static func parse(_ text: String) throws -> Brief {
+    let text = try canonical(text)
     let bad = Issue("请按示例写完整指令，暂不支持的条件不会自动跳过。")
     guard text.utf8.count <= 512 else { throw bad }
     var s = Policy.normalized(text)

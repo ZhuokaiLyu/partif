@@ -17,10 +17,12 @@ import Foundation
       reply(
         [
           "version": 1,
-          "example": ["instruction": Brief.supportExample, "inputs": ["/absolute/input.png"]],
+          "example": ["instruction": Brief.englishSupportExample, "inputs": ["/absolute/input.png"]],
+          "example_zh_Hans": ["instruction": Brief.supportExample, "inputs": ["/absolute/input.png"]],
           "optional": "output must be an absolute new directory. Omit for a dry run.",
-          "keep": Brief.labels,
-          "targets": Array(Brief.aliases.keys).sorted() + ["常规隐私"],
+          "keep": Array(Brief.englishLabels.keys).sorted(), "keep_zh_Hans": Brief.labels,
+          "targets": Array(Brief.englishKinds.keys).sorted(),
+          "targets_zh_Hans": Array(Brief.aliases.keys).sorted() + ["常规隐私"],
           "colors": Ink.palette.map(\.name) + ["#RRGGBB"],
           "finishes": Texture.allCases.map { $0 == .solid ? "纯色" : $0.rawValue },
         ], 0)
@@ -79,7 +81,8 @@ import Foundation
       reply(
         [
           "version": 1, "dry_run": directory == nil, "requires_review": true, "saved": saved.count,
-          "scope": brief.scope, "keep": brief.keep, "color": brief.finish.ink.hex, "style": brief.finish.rawValue,
+          "scope": brief.scopeEnglish, "keep": brief.keepEnglish, "scope_zh_Hans": brief.scope,
+          "keep_zh_Hans": brief.keep, "color": brief.finish.ink.hex, "style": brief.finish.rawValue,
           "results": rows,
         ], failed ? 2 : 0)
     } catch { fail("task_failed") }

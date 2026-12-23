@@ -6,12 +6,83 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
   var closing = false
   var pendingFiles = [URL]()
 
+  @objc private func useChinese() { changeLanguage(.zhHans) }
+  @objc private func useEnglish() { changeLanguage(.english) }
+  private func changeLanguage(_ language: AppLanguage) {
+    AppLanguage.select(language)
+    installMenu()
+    window.title = T("Partif · 离线打码")
+    desk.refresh()
+  }
+
+  private func installMenu() {
+    let main = NSMenu()
+    func menu(_ name: String) -> NSMenu {
+      let item = main.addItem(withTitle: T(name), action: nil, keyEquivalent: "")
+      let menu = NSMenu(title: T(name))
+      item.submenu = menu
+      return menu
+    }
+    func item(
+      _ menu: NSMenu, _ name: String, _ command: Selector, _ key: String,
+      _ modifiers: NSEvent.ModifierFlags = [.command]
+    ) {
+      let it = menu.addItem(withTitle: T(name), action: command, keyEquivalent: key)
+      it.target = self
+      it.keyEquivalentModifierMask = modifiers
+    }
+    let app = menu("partif")
+    app.addItem(withTitle: T("关于 partif"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+    item(app, "体验反馈与本次统计…", #selector(feedback), ",", [.command, .shift])
+    item(app, "partif 使用说明", #selector(help), "?")
+    let language = NSMenu(title: T("语言"))
+    let languageItem = NSMenuItem(title: T("语言"), action: nil, keyEquivalent: "")
+    languageItem.submenu = language
+    let zh = language.addItem(withTitle: T("简体中文"), action: #selector(useChinese), keyEquivalent: "")
+    let en = language.addItem(withTitle: T("英语"), action: #selector(useEnglish), keyEquivalent: "")
+    zh.target = self; en.target = self
+    zh.state = AppLanguage.current == .zhHans ? .on : .off
+    en.state = AppLanguage.current == .english ? .on : .off
+    app.addItem(languageItem)
+    app.addItem(.separator())
+    app.addItem(withTitle: T("隐藏 partif"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+    app.addItem(withTitle: T("退出 partif"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+    let file = menu("文件")
+    item(file, "仅公开所选 PNG…", #selector(fragments), "e", [.command, .shift])
+    item(file, "输入处理指令", #selector(instruction), "l")
+    item(file, "执行处理指令", #selector(execute), "\r")
+    item(file, "停止任务", #selector(stop), ".")
+    file.addItem(.separator())
+    item(file, "打开…", #selector(choose), "o"); item(file, "批量处理…", #selector(pickBatch), "b")
+    file.addItem(.separator())
+    item(file, "自动识别", #selector(scan), "r")
+    item(file, "粘贴截图", #selector(pastePicture), "v", [.command, .shift])
+    item(file, "标记必留区", #selector(pin), "k"); item(file, "预览成品", #selector(review), "s")
+    item(file, "关闭文件", #selector(resetFile), "w")
+    let edit = menu("编辑")
+    item(edit, "撤销本页修改", #selector(undo), "z"); item(edit, "重做本页修改", #selector(redo), "z", [.command, .shift])
+    edit.addItem(.separator())
+    edit.addItem(withTitle:T("剪切"),action:#selector(NSText.cut(_:)),keyEquivalent:"x")
+    edit.addItem(withTitle:T("复制"),action:#selector(NSText.copy(_:)),keyEquivalent:"c")
+    edit.addItem(withTitle:T("粘贴"),action:#selector(NSText.paste(_:)),keyEquivalent:"v")
+    edit.addItem(withTitle:T("全选"),action:#selector(NSText.selectAll(_:)),keyEquivalent:"a")
+    let view = menu("显示")
+    item(view,"放大",#selector(zoomIn),"="); item(view,"缩小",#selector(zoomOut),"-")
+    item(view,"适应窗口",#selector(fit),"0"); item(view,"上一页",#selector(prev),"[")
+    item(view,"下一页",#selector(next),"]"); item(view,"显示或收起工具栏",#selector(focus),"\\")
+    let wm = menu("窗口")
+    wm.addItem(withTitle:T("最小化"),action:#selector(NSWindow.performMiniaturize(_:)),keyEquivalent:"m")
+    wm.addItem(withTitle:T("缩放"),action:#selector(NSWindow.performZoom(_:)),keyEquivalent:"")
+    NSApp.windowsMenu = wm
+    NSApp.mainMenu = main
+  }
+
   func applicationDidFinishLaunching(_ notification: Notification) {
     let rect = NSRect(x: 0, y: 0, width: 1120, height: 732)
     window = NSWindow(
       contentRect: rect, styleMask: [.titled, .closable, .resizable, .miniaturizable],
       backing: .buffered, defer: false)
-    window.title = "Partif · 离线打码"
+    window.title = T("Partif · 离线打码")
     window.titleVisibility = .hidden
     window.titlebarAppearsTransparent = true
     window.backgroundColor = .windowBackgroundColor
@@ -25,6 +96,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
     window.contentView = desk
     window.delegate = self
     window.center()
+    /* Menu construction is centralized so a language change can apply immediately.
     let main = NSMenu()
     func menu(_ name: String) -> NSMenu {
       let item = main.addItem(withTitle: name, action: nil, keyEquivalent: "")
@@ -85,7 +157,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
       withTitle: "最小化", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
     wm.addItem(withTitle: "缩放", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
     NSApp.windowsMenu = wm
-    NSApp.mainMenu = main
+    NSApp.mainMenu = main */
+    installMenu()
     if CommandLine.arguments.contains("--self-test") {
       do {
         // Noninteractive test of the packaged application. No supplied file paths are used.
@@ -93,6 +166,16 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
         guard desk.agentMode, try Brief.parse(Brief.example).finish.ink == Ink.palette[1] else {
           throw Issue("指令初始化失败")
         }
+        let english = try Brief.parse(Brief.englishSupportExample)
+        let revised = try Brief.resolve("Also hide phone numbers.", previous: english)
+        let restyled = try Brief.resolve("Change to pine green tape.", previous: english)
+        guard english.targets == [.mail, .path], english.keep == ["错误码"],
+          revised.targets == [.mail, .path, .phone], restyled.finish.texture == .tape,
+          restyled.finish.ink.name == "松绿",
+          (try? Brief.parse("Hide billing email addresses, keep invoice numbers.")) == nil,
+          (try? Brief.parse("遮住邮箱和路径，保留错误码"))?.targets == [.mail, .path]
+        else { throw Issue("中英文安全指令回归失败") }
+        print("PASS packaged app: strict English instruction and original Chinese instruction")
         let simulated = try Workset.prepare(
           [.memory(try Art.ticket())], brief: try Brief.parse(Brief.example), stop: StopFlag())
         guard simulated.ready.count == 1, simulated.masks == 2 else { throw Issue("任务模式示例检查失败") }
@@ -187,7 +270,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
     panel.isRestorable = false
     panel.tabbingMode = .disallowed
     panel.contentMinSize = NSSize(width:960,height:620)
-    panel.title = "Partif · 仅公开所选 PNG"
+    panel.title = T("Partif · 仅公开所选 PNG")
     panel.contentView = EvidenceView(frame:frame)
     panel.delegate = self
     fragmentWindow = panel

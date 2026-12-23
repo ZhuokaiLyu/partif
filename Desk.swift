@@ -1,6 +1,15 @@
 import AppKit
 import UniformTypeIdentifiers
 
+extension NSAlert {
+  func partifRunModal() -> NSApplication.ModalResponse {
+    messageText = T(messageText)
+    informativeText = T(informativeText)
+    for button in buttons { button.title = T(button.title) }
+    return runModal()
+  }
+}
+
 final class Desk: TopView {
   var openFragments: (() -> Void)?
   var agentMode = true
@@ -58,7 +67,7 @@ final class Desk: TopView {
     board.onCommand = { [weak self] e in self?.command(e) ?? false }
     board.setAccessibilityElement(true)
     board.setAccessibilityRole(.group)
-    board.setAccessibilityLabel("打码画布")
+    board.setAccessibilityLabel(T("打码画布"))
     scroll.borderType = .noBorder
 
     scroll.hasVerticalScroller = true
@@ -86,14 +95,14 @@ final class Desk: TopView {
   func alert(_ msg: String, _ body: String, _ action: String? = nil, dismiss: String = "取消") -> Bool
   {
     let a = NSAlert()
-    a.messageText = msg
-    a.informativeText = body
+    a.messageText = T(msg)
+    a.informativeText = T(body)
     a.alertStyle = action == nil || dismiss != "取消" ? .informational : .warning
-    a.addButton(withTitle: action == nil ? "知道了" : dismiss)
-    if let name = action { a.addButton(withTitle: name) }
-    return a.runModal() == .alertSecondButtonReturn
+    a.addButton(withTitle: T(action == nil ? "知道了" : dismiss))
+    if let name = action { a.addButton(withTitle: T(name)) }
+    return a.partifRunModal() == .alertSecondButtonReturn
   }
-  func problem(_ err: Error) { _ = alert("未完成操作", err.localizedDescription) }
+  func problem(_ err: Error) { _ = alert("未完成操作", T(err.localizedDescription)) }
   func help() {
     if agentMode {
       taskHelp()

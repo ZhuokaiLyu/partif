@@ -88,7 +88,8 @@ final class Run: @unchecked Sendable {
   func report() -> Object {
     lock.withLock {
       var r: Object = [
-        "job": job, "instruction": brief.command, "keep": brief.keep, "files": inputs.count,
+        "job": job, "instruction": brief.commandEnglish, "instruction_zh_Hans": brief.command,
+        "keep": brief.keepEnglish, "keep_zh_Hans": brief.keep, "files": inputs.count,
         "current": current, "page": page, "requires_review": true, "saved": saved?.count ?? 0,
       ]
       r["style"] = [
@@ -142,7 +143,7 @@ let jobSpec: Object = [
 let instructionSpec: Object = [
   "type": "string",
   "description":
-    "Default to 遮住姓名和电话 with the requested categories. Use explicit appearance only at user request, e.g. 用海蓝雾墨遮住姓名和电话 or 用松绿胶带遮住常规隐私. 引用昵称 identifies possible reply authors for local human review only. Categories 姓名 引用昵称 地址 电话 邮箱 路径 长号码 账号 IPv4 人脸 二维码. Colors 黑色 海蓝 松绿 朱红 鸢紫 琥珀 白色 #RRGGBB. Textures 纯色 胶带 雾墨 飞白 素笺 像素. Never enter actual private values.",
+    "Use a strict instruction such as 'Hide email addresses and file paths, keep error codes.' Chinese remains supported. Quoted display names identify possible reply authors for local human review only. Categories: names, quoted display names, addresses, phone numbers, email addresses, file paths, long ID numbers, accounts and secrets, IPv4 addresses, faces, QR codes. Never enter actual private values. Unsupported or ambiguous conditions are rejected, never weakened.",
 ]
 func tool(_ name: String, _ description: String, _ props: Object, _ required: [String]) -> Object {
   [
@@ -166,7 +167,7 @@ let tools: [Object] = [
       "selection": ["type": "string", "enum": ["single", "batch"]] as Object,
       "keep": [
         "type": "array", "uniqueItems": true, "maxItems": 8,
-        "items": ["type": "string", "enum": Brief.labels] as Object,
+        "items": ["type": "string", "enum": Brief.labels + Array(Brief.englishLabels.keys).sorted()] as Object,
       ] as Object,
     ], ["instruction"]),
   tool(
@@ -175,7 +176,7 @@ let tools: [Object] = [
     ["job": jobSpec], ["job"]),
   tool(
     "partif_revise",
-    "Only 换成松绿胶带 or 再遮住邮箱 style changes and cumulative additions. Keep labels and input bytes remain fixed. Returns a NEW job id. No save. Do not drop requirements to bypass a block.",
+    "Only style changes such as 'Change to pine green tape', or cumulative additions such as 'Also hide email addresses'. Chinese equivalents remain supported. Keep labels and input bytes remain fixed. Returns a NEW job id. No save. Do not drop requirements to bypass a block.",
     ["job": jobSpec, "instruction": instructionSpec], ["job", "instruction"]),
   tool(
     "partif_save",
