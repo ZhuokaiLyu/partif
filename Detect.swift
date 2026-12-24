@@ -79,7 +79,9 @@ struct Policy {
       // when Vision misreads a later separator. Never infer from a filename alone.
       // Vision may drop the U after a leading slash. Require an account
       // component and another path segment before accepting this variant.
-      (Kind.path, #"(?:文件)?路径|(?:^|[:=])path[:=]|/(?:users|home|opt|var|tmp|private|etc)/|^/sers/[^/]{1,64}/[^/]|~/|(?<![a-z])[a-z]:[\\/]"#),
+      // Vision can read the initial slash as a letter. Require a known
+      // root at the start of a row and two more segments in that case.
+      (Kind.path, #"(?:文件)?路径|(?:^|[:=])path[:=]|/(?:users|home|opt|var|tmp|private|etc)/|^[li1|](?:opt|users|home|var|tmp|private|etc)/[^/]{1,64}/[^/]|^/sers/[^/]{1,64}/[^/]|~/|(?<![a-z])[a-z]:[\\/]"#),
       (Kind.name, nameLabel),
       (Kind.address, addressLabel),
       (Kind.ip, #"(?:\d{1,3}\.){3}\d{1,3}"#),

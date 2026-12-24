@@ -18,7 +18,8 @@ import Foundation
     }
     let paths = Policy(kinds:[.path])
     try check(paths.reason("/sers/demo/Reports/Q3.pdf") == .path, "missing U in home root")
-    for line in ["Q3.pdf","/sers/demo","https://host/sers/demo/file.pdf"] {
+    try check(paths.reason("lopt/partif-demo/logs/partif-demo.log") == .path, "OCR slash read as l")
+    for line in ["lopt/one", "https://host/lopt/demo/data", "Q3.pdf","/sers/demo","https://host/sers/demo/file.pdf"] {
       try check(paths.reason(line) == nil, "no path guess from incomplete root or URL")
     }
     let document = PriorHeaders()
