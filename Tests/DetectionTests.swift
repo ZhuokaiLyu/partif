@@ -26,12 +26,12 @@ import Foundation
     var changed = sample.rgb
     changed[(30*240+70)*3] = 0
     let altered = Raster(width:240,height:60,rgb:changed)
-    var proof = KeepProof()
-    proof.require("errorcode:e407",Box(x0:30,y0:10,x1:180,y1:48))
-    try proof.retryErrorRow(original:sample,copy:altered)
-    try check(!proof.complete, "changed error pixels cannot satisfy targeted readback")
-    try proof.retryErrorRow(original:sample,copy:sample)
-    try check(!proof.complete, "unchanged blank pixels alone cannot prove an error code")
+    var errorProof = KeepProof()
+    errorProof.require("errorcode:e407",Box(x0:30,y0:10,x1:180,y1:48))
+    try errorProof.retryErrorRow(original:sample,copy:altered)
+    try check(!errorProof.complete, "changed error pixels cannot satisfy targeted readback")
+    try errorProof.retryErrorRow(original:sample,copy:sample)
+    try check(!errorProof.complete, "unchanged blank pixels alone cannot prove an error code")
     let document = PriorHeaders()
     try check(document.include(["余海"]) == ["余海"], "first header in one document")
     try check(document.include(["童书"]) == ["余海","童书"], "previous header for review only")
