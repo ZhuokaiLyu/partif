@@ -22,7 +22,10 @@ import AppKit
     root.taskExample(support: true)
     let before = root.jobs.field.stringValue
     let count = root.jobs.inputs.count
-    let button = root.subviews.compactMap { $0 as? Action }.first { $0.title == T("仅公开所选") }!
+    guard let button = root.subviews.compactMap({ $0 as? Action }).first(where: {
+      $0.identifier?.rawValue == "partif.fragments"
+    }) else { fatalError("missing fragments action") }
+    precondition(button.accessibilityLabel() == T("仅公开所选"))
     var completed = false
     let timer = Timer(timeInterval:0.35,repeats:false) { _ in
       guard let modal = NSApp.modalWindow, let screen = modal.contentView as? EvidenceView else {
