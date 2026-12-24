@@ -609,6 +609,9 @@ struct Workset {
             if source.image && !pending.complete && residual.isEmpty {
               try autoreleasepool {
                 try Scanner.retryRows(review.preview) { line, box in pending.observe(line, box) }
+                if keep.contains("错误码") && !pending.complete {
+                  try pending.retryErrorRow(original:source.pages[review.page].raster, copy:review.preview)
+                }
               }
             }
             if !pending.complete {

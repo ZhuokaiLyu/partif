@@ -54,7 +54,7 @@ def manifests():
                   chat_cards.py chat_mixed.py record_layouts.py ordinary.py
                   agent.py background.py boundary.py fixtures.py independent.py styles.py workflow.py receipts.py fields.py support.py delivery.py
                   Disclosure.swift disclosure.py adjacent.py cents.py HandoffTests.swift handoff.sh handoff.py handoff_holdout.py
-                  run.sh scenes.sh screens.sh vision.sh i18n.py english.py LanguageTests.swift i18n-fixtures.json""".split())
+                  run.sh scenes.sh screens.sh vision.sh i18n.py english.py english_pixels.py LanguageTests.swift i18n-fixtures.json""".split())
     return {"source": source, "macOS-arm64": DOCS | APP_FILES | {"partif使用说明.txt"},
             "cli-macOS-arm64": DOCS | {CLI}, "agent-macOS-arm64": DOCS | PROFILES | {AGENT}}
 

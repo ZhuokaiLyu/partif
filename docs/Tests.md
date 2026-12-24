@@ -17,6 +17,7 @@ export PYTHON=python3
 bash Tests/run.sh
 driver=Tests/LanguageTests.swift bash Tests/window.sh
 "$PYTHON" Tests/english.py ../build/partif-cli
+"$PYTHON" Tests/english_pixels.py ../build/partif-cli
 bash Tests/screens.sh --clipboard-test --vision-test
 bash Tests/vision.sh
 bash Tests/scenes.sh

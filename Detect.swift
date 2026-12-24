@@ -206,6 +206,28 @@ struct KeepProof {
   private var pending = [(String, Box)]()
   var boxes: [Box] { pending.map { $0.1 } }
   var complete: Bool { pending.isEmpty }
+  // Large opaque bars can suppress an unrelated line in full-page OCR.
+  // Only retry one well-formed English error row, at its original coordinates.
+  // Require unchanged pixels including its border AND an exact OCR match.
+  mutating func retryErrorRow(original: Raster, copy: Raster) throws {
+    guard pending.count == 1, let (line, box) = pending.first,
+      line.hasPrefix("errorcode"),
+      FieldValue.valid("错误码", suffix:String(line.dropFirst(9)), isolated:true),
+      original.size == copy.size, box.rect.width <= 1800, box.rect.height <= 200 else { return }
+    let area = box.rect.insetBy(dx:-16, dy:-16).intersection(CGRect(origin:.zero,size:copy.size))
+    guard !area.isEmpty else { return }
+    let x = Int(area.minX), y = Int(area.minY), w = Int(area.width), h = Int(area.height)
+    var rgb = Data(capacity:w*h*3)
+    for row in y..<(y+h) {
+      let start = 3 * (row * copy.width + x)
+      let range = start..<(start + 3*w)
+      guard original.rgb[range] == copy.rgb[range] else { return }
+      rgb.append(copy.rgb[range])
+    }
+    try Scanner.retryRows(Raster(width:w,height:h,rgb:rgb)) { text, found in
+      observe(text,Box(x0:found.x0+x,y0:found.y0+y,x1:found.x1+x,y1:found.y1+y))
+    }
+  }
   mutating func require(_ line: String, _ box: Box) {
     if pending.last?.1 != box { pending.append((line, box)) }
   }
