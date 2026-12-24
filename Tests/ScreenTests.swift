@@ -411,7 +411,7 @@ import AppKit
         verify(root.agentMode && root.jobs.receipt?.items[0].manual == true, "changed repair returned")
         let snapshot = feedback.report!
         let lines = snapshot.components(separatedBy: "\n")
-        verify(lines.count == 4 && lines[0] == "Partif 5.1.0-rc.18 (33) · 本机任务"
+        verify(lines.count == 4 && lines[0] == "Partif 5.1.0-rc.19 (34) · 本机任务"
           && lines[1] == "处理份次 6    生成待复核副本 3    拦截 3"
           && lines[2] == "人工修改后放回 1 次" && lines[3].range(
             of: #"^每批处理耗时   <5秒 [0-5]    5至不足30秒 [0-5]    ≥30秒 [0-5]$"#,

@@ -102,7 +102,7 @@ final class Desk: TopView {
     if let name = action { a.addButton(withTitle: T(name)) }
     return a.partifRunModal() == .alertSecondButtonReturn
   }
-  func problem(_ err: Error) { _ = alert("未完成操作", T(err.localizedDescription)) }
+  func problem(_ err: Error) { _ = alert(T("未完成操作"), T(err.localizedDescription)) }
   func help() {
     if agentMode {
       taskHelp()
@@ -113,16 +113,16 @@ final class Desk: TopView {
       return
     }
     _ = alert(
-      "Partif 5.1 RC 18 · 离线打码",
+      "Partif 5.1 RC 19 · 离线打码",
       "单份文件：拖框，或点「自动识别」扫描所有普通遮挡页。设置可导入 UTF-8 词表。拖动选区可移动，拖边缘改大小。按住 Shift 叠加新框。Tab 切换选区，方向键微调，Delete 移除。必留区仅检查画面范围，不识别内容。\n\n批量：多选、拖入或选择文件夹。若要固定位置，先打开样本画框，再点「批量处理」并勾选叠加位置。批量结果必须人工复核。\n\n保存或复制后，返回修改再预览。橙色提示相对上份副本新增的公开区域。仅在同一次打开期间比较，不保存历史。\n\n导出时会反转隐藏像素重新遮挡，比较两次编码的图像数据。它不能发现漏框、压缩痕迹、倒影或上下文线索。PDF 转成图片页，批注和签名会丢失。\n\n所有材质先涂黑，再用与原件无关的纹理填充，整份文件使用同一款。预览可复扫本页，复扫仍可能漏检。仅在主动粘贴或复制时读写剪贴板，本机剪贴板管理器可能留存复制内容。"
     )
   }
   func discardOK() -> Bool {
     guard !busy else { return false }
     if repair != nil || jobs.unsavedCorrections {
-      return alert("放弃本批未保存的修正？", "暂存只在这次任务中有效。请先另存需要的结果。", "放弃并退出")
+      return alert(T("放弃本批未保存的修正？"), T("暂存只在这次任务中有效。请先另存需要的结果。"), T("放弃并退出"))
     }
-    return !dirty || alert("放弃未导出的修改？", "本次选区只存在内存中。原始文件保持不变。", "放弃修改")
+    return !dirty || alert(T("放弃未导出的修改？"), T("本次选区只存在内存中。原始文件保持不变。"), T("放弃修改"))
   }
   func reset() {
     if agentMode {
@@ -178,7 +178,7 @@ final class Desk: TopView {
     p.allowsMultipleSelection = review == nil
     p.canChooseDirectories = false
     p.canChooseFiles = true
-    p.title = "选择需要处理的文件"
+    p.title = T("选择需要处理的文件")
     p.prompt = T("打开")
     p.allowedContentTypes = Source.suffixes.compactMap { UTType(filenameExtension: $0) }
     if p.runModal() == .OK, let u = p.url {
@@ -201,7 +201,7 @@ final class Desk: TopView {
         switch result {
         case .success(let source):
           self.install(source, url.lastPathComponent)
-          if let s = source.warning { _ = self.alert("请检查 PDF 底图", s) }
+          if let s = source.warning { _ = self.alert(T("请检查 PDF 底图"), s) }
         case .failure(let err):
           self.refresh()
           self.problem(err)
@@ -443,11 +443,11 @@ final class Desk: TopView {
     guard repair == nil, current.image, page.reveal,
       (1...3).contains(page.boxes.count), board.extra.isEmpty, !current.unmarked else { return true }
     let alert = NSAlert()
-    alert.messageText = AppLanguage.isEnglish ? "Reveal only these \(page.boxes.count) areas?" : "只公开这 \(page.boxes.count) 处？"
-    alert.informativeText = "下方是成品中的实际画面。请检查是否夹带其他数字、姓名或账号，文字是否完整。"
-      + (page.boxes.count > 1 ? "如是账单，请确认发票号、金额和日期属于同一笔。" : "")
-    alert.addButton(withTitle:"返回检查")
-    alert.addButton(withTitle:copy ? "已核对，复制" : "已核对，继续另存")
+    alert.messageText = (AppLanguage.isEnglish ? "Reveal only these \(page.boxes.count) areas?" : "只公开这 \(page.boxes.count) 处？")
+    alert.informativeText = T("下方是成品中的实际画面。请检查是否夹带其他数字、姓名或账号，文字是否完整。")
+      + (page.boxes.count > 1 ? T("如是账单，请确认发票号、金额和日期属于同一笔。") : "")
+    alert.addButton(withTitle:T("返回检查"))
+    alert.addButton(withTitle:copy ? T("已核对，复制") : T("已核对，继续另存"))
     let strip = NSView(frame:CGRect(x:0,y:0,width:420,height:page.boxes.count*88))
     let preview = current.preview.cgImage
     for (i, box) in page.boxes.enumerated() {
@@ -457,7 +457,7 @@ final class Desk: TopView {
       let y = CGFloat(page.boxes.count-i-1)*88+(88-h)/2
       let view = NSImageView(frame:CGRect(x:2,y:y,width:w,height:h))
       view.image = NSImage(cgImage:part,size:view.frame.size)
-      view.setAccessibilityLabel("实际公开区 \(i+1)")
+      view.setAccessibilityLabel((AppLanguage.isEnglish ? "Visible area \(i+1)" : "实际公开区 \(i+1)"))
       strip.addSubview(view)
     }
     alert.accessoryView = strip
@@ -478,7 +478,7 @@ final class Desk: TopView {
       p.title = T("保存已打码副本")
       p.prompt = T("保存新文件")
       p.nameFieldStringValue =
-        "已处理-" + String(UUID().uuidString.prefix(6)) + (current.image ? ".png" : ".pdf")
+        T("已处理-") + String(UUID().uuidString.prefix(6)) + (current.image ? ".png" : ".pdf")
       p.allowedContentTypes = current.image ? [.png] : [.pdf]
       p.message = localizedPrompt("请使用新文件名，不要覆盖已有文件。敏感资料请保存到未同步的本机文件夹。", "Use a new file name. Save sensitive data to an unsynced local folder.")
       guard p.runModal() == .OK, let u = p.url else { return }
@@ -507,9 +507,9 @@ final class Desk: TopView {
           if let u = target {
             self.rememberExport()
             if self.alert(
-              "已保存并通过回读校验",
-              "\(u.lastPathComponent)\n\(u.deletingLastPathComponent().path)\n\n已核验选区。仍请检查漏框和身份线索，只分享这份新文件。",
-              "在访达中查看", dismiss: "完成"
+              T("已保存并通过回读校验"),
+              (AppLanguage.isEnglish ? "\(u.lastPathComponent)\n\(u.deletingLastPathComponent().path)\n\nSelections verified. Check for missed areas and identifying clues. Share only this new file." : "\(u.lastPathComponent)\n\(u.deletingLastPathComponent().path)\n\n已核验选区。仍请检查漏框和身份线索，只分享这份新文件。"),
+              T("在访达中查看"), dismiss: T("完成")
             ) {
               NSWorkspace.shared.activateFileViewerSelecting([u])
             }
@@ -565,7 +565,7 @@ final class Desk: TopView {
       return
     }
     guard !busy, doc == nil else { return }
-    do { install(try Art.ticket(), "山湖旅舍 · 练习.png") } catch { problem(error) }
+    do { install(try Art.ticket(), T("山湖旅舍 · 练习.png")) } catch { problem(error) }
   }
   override func draw(_ dirtyRect: NSRect) { renderDesk() }
   override func viewDidChangeEffectiveAppearance() {

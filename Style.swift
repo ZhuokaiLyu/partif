@@ -282,7 +282,7 @@ final class Action: NSButton {
       }
       return
     }
-    let destructive = icon == "trash" || self.title == "清空"
+    let destructive = icon == "trash" || self.title == T("清空")
     if icon == "trash" { plate(CGRect(x: 0, y: b.midY - 8, width: 1, height: 16), C.line) }
     let title = T(displayTitle ?? self.title)
     let active = look == .active || look == .chosen

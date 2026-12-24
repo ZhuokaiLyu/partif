@@ -60,7 +60,7 @@ final class RuleOptions: TopView {
       color.frame = CGRect(x: 298, y: 300, width: 98, height: 30)
       color.addItems(withTitles: Ink.palette.map { T($0.name) })
       color.selectItem(withTitle: T(finish.ink.name))
-      color.setAccessibilityLabel("批量颜色")
+      color.setAccessibilityLabel(T("批量颜色"))
       addSubview(color)
       addSubview(style)
     }
@@ -97,8 +97,8 @@ extension Desk {
       batch
       ? localizedPrompt("批处理不使用必留区。尺寸不符、整行定位冲突、空选区、PDF 批注或复扫仍有匹配时会跳过。固定位置不会跟随内容，局部框和图形可能错位，请逐份核对。", "Batch ignores required areas. Size mismatch, row conflicts, missing masks, PDF annotations or residual matches can block copies. Fixed boxes do not follow content. Check each file.")
       : localizedPrompt("应用到本文件的所有保留页。跳过「只公开框内」页。建议补画未识别的区域，右键可以移除误选框。", "Applies to all included pages except Reveal Inside pages. Add missed areas manually. Right-click to remove a mask.")
-    panel.addButton(withTitle: batch ? "选择输出文件夹…" : "保存设置")
-    panel.addButton(withTitle: "取消")
+    panel.addButton(withTitle: batch ? T("选择输出文件夹…") : T("保存设置"))
+    panel.addButton(withTitle: T("取消"))
     panel.accessoryView = options
     while panel.partifRunModal() == .alertFirstButtonReturn {
       do {
@@ -126,7 +126,7 @@ extension Desk {
       guard plans.indices.contains(i), !plans[i].omit, !plans[i].reveal else { continue }
       var p = plans[i]
       for b in boxes where !p.boxes.contains(b) { p.boxes.append(b) }
-      guard p.boxes.count <= 512 else { throw Issue("第 \(i+1) 页选区超过 512 个，本次未添加。") }
+      guard p.boxes.count <= 512 else { throw Issue((AppLanguage.isEnglish ? "Page \(i+1) exceeds 512 boxes. None added." : "第 \(i+1) 页选区超过 512 个，本次未添加。")) }
       if p != plans[i] { changes[i] = p }
     }
     for (i, plan) in changes {
@@ -147,10 +147,10 @@ extension Desk {
         && d.pages[$0].raster.size == board.pixels
     }
     guard !others.isEmpty else {
-      _ = alert("没有适用页", "仅适用于同尺寸、保留且采用「遮住框内」的其他页面。")
+      _ = alert(T("没有适用页"), T("仅适用于同尺寸、保留且采用「遮住框内」的其他页面。"))
       return
     }
-    guard alert("添加到另外 \(others.count) 页？", "会复制当前页全部黑框，保留各页原有遮挡。请检查各页内容是否对齐。", "应用") else {
+    guard alert((AppLanguage.isEnglish ? "Apply to \(others.count) other pages?" : "添加到另外 \(others.count) 页？"), T("会复制当前页全部黑框，保留各页原有遮挡。请检查各页内容是否对齐。"), T("应用")) else {
       return
     }
     do {
@@ -162,7 +162,7 @@ extension Desk {
     guard !busy, review == nil, let d = doc else { return }
     let selected = plans.indices.filter { !plans[$0].reveal && !plans[$0].omit }
     guard !selected.isEmpty else {
-      _ = alert("没有可识别的页面", "自动识别只为「遮住框内」的保留页增加黑框。")
+      _ = alert(T("没有可识别的页面"), T("自动识别只为「遮住框内」的保留页增加黑框。"))
       return
     }
     if board.marking { togglePin() }
@@ -178,7 +178,7 @@ extension Desk {
         for i in selected {
           try flag.check()
           DispatchQueue.main.async {
-            self.message = "识别第 \(i+1) 页…"
+            self.message = (AppLanguage.isEnglish ? "Scanning page \(i+1)…" : "识别第 \(i+1) 页…")
             self.needsDisplay = true
           }
           findings[i] = try autoreleasepool {
@@ -198,14 +198,14 @@ extension Desk {
             let delta = self.plans.reduce(0) { $0 + $1.boxes.count } - before
             let stats = Dictionary(grouping: hits.values.flatMap { $0 }, by: \.kind)
             let desc = Kind.allCases.compactMap { k in
-              stats[k].map { "\(k.rawValue) \($0.count)" }
+              stats[k].map { "\(T(k.rawValue)) \($0.count)" }
             }.joined(separator: "  ·  ")
             let skipped = d.pages.count - selected.count
             self.statusDetails =
               desc.isEmpty
-              ? "未找到匹配，请手动核对。"
-              : "可能漏检，请手动复核。" + (skipped > 0 ? "跳过 \(skipped) 页。" : "") + " " + desc
-            self.message = "新增 \(delta) 个框"
+              ? T("未找到匹配，请手动核对。")
+              : T("可能漏检，请手动复核。") + (skipped > 0 ? (AppLanguage.isEnglish ? "Skipped \(skipped) pages." : "跳过 \(skipped) 页。") : "") + " " + desc
+            self.message = (AppLanguage.isEnglish ? "\(delta) boxes added" : "新增 \(delta) 个框")
             self.refresh()
           } catch { self.problem(error) }
         }
@@ -217,7 +217,7 @@ extension Desk {
           self.refresh()
           if !flag.cancelled {
             _ = self.alert(
-              "识别未完成，本次未添加选区", "\(error.localizedDescription)\n请检查系统识别能力，或改用手动画框。")
+              T("识别未完成，本次未添加选区"), (AppLanguage.isEnglish ? "\(T(error.localizedDescription))\nCheck system recognition or draw masks manually." : "\(error.localizedDescription)\n请检查系统识别能力，或改用手动画框。"))
           }
         }
       }
@@ -234,11 +234,11 @@ extension Desk {
     guard let bytes = pb.data(forType: .png) ?? pb.data(forType: .tiff),
       bytes.count <= Source.maxBytes
     else {
-      _ = alert("没有可用的截图", "请先复制一张 PNG 或 TIFF 图片。")
+      _ = alert(T("没有可用的截图"), T("请先复制一张 PNG 或 TIFF 图片。"))
       return
     }
     guard discardOK() else { return }
-    do { install(try Source.picture(bytes), "粘贴的图片") } catch { problem(error) }
+    do { install(try Source.picture(bytes), T("粘贴的图片")) } catch { problem(error) }
   }
   func rememberExport() {
     prior = plans
@@ -349,7 +349,7 @@ extension Desk {
       guard panel.runModal() == .OK, let dir = panel.url else { return }
       if dir.startAccessingSecurityScopedResource() { access.append(dir) }
       let dest = dir.appendingPathComponent(
-        "partif-待复核-" + String(UUID().uuidString.prefix(8)), isDirectory: true)
+        T("partif-待复核-") + String(UUID().uuidString.prefix(8)), isDirectory: true)
       try FileManager.default.createDirectory(at: dest, withIntermediateDirectories: false)
       let scoped = access
       let inputs = files
@@ -367,7 +367,7 @@ extension Desk {
         ) {
           n, p in
           DispatchQueue.main.async {
-            self.message = "第 \(n)/\(inputs.count) 份" + (p > 0 ? " · \(p) 页" : "")
+            self.message = (AppLanguage.isEnglish ? "Item \(n)/\(inputs.count)" : "第 \(n)/\(inputs.count) 份") + (p > 0 ? (AppLanguage.isEnglish ? " · Page \(p)" : " · \(p) 页") : "")
             self.needsDisplay = true
           }
         }
@@ -385,21 +385,21 @@ extension Desk {
   func report(_ result: BatchResult, _ inputs: [URL], _ dest: URL) {
     let note = NSAlert()
     note.messageText = result.summary
-    note.informativeText = "输出位置\n\(dest.path)\n\n待复核副本未经过人工确认。请逐份打开检查。以下原文件名仅供本次对照，不写入报告。"
+    note.informativeText = (AppLanguage.isEnglish ? "Output\n\(dest.path)\n\nThese drafts have not been reviewed. Check each one. Source names below are omitted from the report." : "输出位置\n\(dest.path)\n\n待复核副本未经过人工确认。请逐份打开检查。以下原文件名仅供本次对照，不写入报告。")
     let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 465, height: 190))
     let log = NSTextView(frame: NSRect(x: 0, y: 0, width: 450, height: 180))
     log.isEditable = false
     log.isVerticallyResizable = true
     log.textContainer?.widthTracksTextView = true
     log.string = inputs.enumerated().map { n, url in
-      let status = n < result.entries.count ? result.entries[n] : "未处理"
+      let status = n < result.entries.count ? result.entries[n] : T("未处理")
       return status + "    " + url.lastPathComponent
     }.joined(separator: "\n\n")
     scroll.documentView = log
     scroll.hasVerticalScroller = true
     note.accessoryView = scroll
-    note.addButton(withTitle: "完成")
-    note.addButton(withTitle: "在访达中查看")
+    note.addButton(withTitle: T("完成"))
+    note.addButton(withTitle: T("在访达中查看"))
     if note.runModal() == .alertSecondButtonReturn {
       NSWorkspace.shared.activateFileViewerSelecting([dest])
     }
@@ -473,10 +473,10 @@ extension Desk {
     guard !busy, let review, !ids.isEmpty else { return }
     let preview = review.preview.cgImage
     let alert = NSAlert()
-    alert.messageText = "核对这 \(ids.count) 处通知提示"
-    alert.informativeText = "请逐行查看红框。若有昵称或看不清，请返回逐处处理。"
-    alert.addButton(withTitle:"返回")
-    alert.addButton(withTitle:"保留图中各处")
+    alert.messageText = (AppLanguage.isEnglish ? "Check \(ids.count) notifications" : "核对这 \(ids.count) 处通知提示")
+    alert.informativeText = T("请逐行查看红框。若有昵称或看不清，请返回逐处处理。")
+    alert.addButton(withTitle:T("返回"))
+    alert.addButton(withTitle:T("保留图中各处"))
     let view = NSView(frame:CGRect(x:0,y:0,width:390,height:ids.count*82))
     for (row,i) in ids.enumerated() {
       let box = residue[i].box.rect
@@ -523,7 +523,7 @@ extension Desk {
         case .success(let hits):
           self.recheckFailed = false
           self.repair?.scannedPage = review.page
-          self.message = hits.isEmpty ? "本页未再匹配 · 请核对" : "复扫发现 \(hits.count) 处疑点"
+          self.message = hits.isEmpty ? "本页未再匹配 · 请核对" : (AppLanguage.isEnglish ? "\(hits.count) flags after rescan" : "复扫发现 \(hits.count) 处疑点")
           self.installWarnings(hits)
         case .failure(let err):
           self.recheckFailed = true

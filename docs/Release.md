@@ -1,6 +1,6 @@
-# Partif 5.1.0-rc.18 · build 33
+# Partif 5.1.0-rc.19 · build 34
 
-English and Simplified Chinese share a single application. Switch languages from the partif menu. The CLI and MCP retain their original response fields and add English equivalents. English requests use a limited grammar. Names and addresses require recognizable labels. Handwritten or unsupported labels may be missed. Some secondary dialogs, fixture content and diagnostic messages remain in Chinese.
+English and Simplified Chinese share a single application. Switch languages from the partif menu. The CLI and MCP retain their original response fields and add English equivalents. English requests use a limited grammar. Names and addresses require recognizable labels. Handwritten or unsupported labels may be missed. The desktop language also applies to secondary dialogs and newly generated samples. Source pixels, custom input, OS dialogs and automation keys are not translated by the app.
 
 ## Release checks
 
@@ -8,7 +8,7 @@ Use the [test plan](Tests.md) on Apple silicon. The manual CI workflow is option
 
 1. Create archives with `scripts/release.py` from the exact committed tree. Verify signatures, architecture, manifests, relative links, archive bytes, and SHA-256 values. Build a DMG only after those checks pass.
 2. Install from the DMG with quarantine preserved. Test launch, language selection, file import, PNG/PDF/long-image/batch/manual/fragments, save/copy, CLI, and MCP. Confirm originals are unchanged and RC17 assets/releases remain available.
-3. Only then create a new prerelease without overwriting RC17. Attach only artifacts produced and verified from the tested commit. Never claim notarization, screenshots, workflow runs, or pass results that were not observed.
+3. Only then create a new prerelease without overwriting earlier releases. Attach only artifacts produced and verified from the tested commit. Never claim notarization, screenshots, workflow runs, or pass results that were not observed.
 
 [English installation](Install.en.md) · [中文安装](Install.md) · [测试](Tests.md) · [已知限制](../SECURITY.md)
 

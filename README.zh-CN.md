@@ -4,9 +4,9 @@
 
 自动遮住截图里的邮箱、路径与电话，保留要发给对方的错误码。也可以只选几段内容，拼成一张图。
 
-**[下载 Mac 桌面完整版](https://github.com/ZhuokaiLyu/partif/releases/download/v5.1.0-rc.18/Partif-5.1.0-rc.18-arm64.dmg)**　·　[图文安装](docs/Install.md)　·　[全部下载与校验值](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.18)　·　[English](docs/English.md)
+**[下载 Mac 桌面完整版](https://github.com/ZhuokaiLyu/partif/releases/download/v5.1.0-rc.19/Partif-5.1.0-rc.19-arm64.dmg)**　·　[图文安装](docs/Install.md)　·　[全部下载与校验值](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.19)　·　[English](docs/English.md)
 
-**5.1 RC18 · 试用版**　Apple 芯片 Mac，目标 macOS 14+，中英文界面，部分高级提示和样例仍为中文。无需注册或编译。临时签名，未获 Apple 公证，首次启动可能被拦截。建议先用示例试操作。自动处理可能漏遮或误遮，请核对成品后再分享。
+**5.1 RC19 · 试用版**　Apple 芯片 Mac，目标 macOS 14+，中英文界面，支持高级编辑、复核、反馈和内置示例。无需注册或编译。临时签名，未获 Apple 公证，首次启动可能被拦截。建议先用示例试操作。自动处理可能漏遮或误遮，请核对成品后再分享。
 
 ![任务首页，左侧选择文件和输入指令，右侧展示虚构报错样例](docs/tasks.png)
 

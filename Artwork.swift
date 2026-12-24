@@ -175,9 +175,9 @@ enum Art {
       plate(CGRect(x:0,y:0,width:1200,height:740), NSColor(0xffffff))
       plate(CGRect(x:0,y:0,width:1200,height:12), teal)
       text("青屿工坊   /   收款记录", CGRect(x:64,y:34,width:690,height:70), 36,.semibold,ink)
-      text("虚构示例   0\(sequence)",CGRect(x:804,y:40,width:325,height:58),26,.medium,teal,.right)
+      text((AppLanguage.isEnglish ? "Sample   0\(sequence)" : "虚构示例   0\(sequence)"),CGRect(x:804,y:40,width:325,height:58),26,.medium,teal,.right)
       plate(CGRect(x:64,y:126,width:1072,height:2),NSColor(0xbed3cd))
-      let rows = ["发票号  INV-407\(sequence)", "邮箱  help@example.org", "金额  268.50 元",
+      let rows = [(AppLanguage.isEnglish ? "Invoice  INV-407\(sequence)" : "发票号  INV-407\(sequence)"), "邮箱  help@example.org", "金额  268.50 元",
                   "内部代号  北岸小组", "日期  2026-12-18"]
       for (i,row) in rows.enumerated() {
         text(row,CGRect(x:64,y:151+i*104,width:1060,height:64),36,.regular,ink)

@@ -12,7 +12,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "5.1.0-rc.18"
+VERSION = "5.1.0-rc.19"
 SWIFT = """Localization Evidence EvidenceUI Feedback Agent Application Artwork Batch Check CommandLine Desk Detect Finish Gestures Icon
            Output Pixel Preferences Style Task TaskDesk TaskView Handoff Repair Patterns Tools Workspace""".split()
 BUILD = ["build.sh", "build-cli.sh", "build-agent.sh"]
@@ -151,7 +151,7 @@ def run(args, temp):
     if args.git_ref:
         check_tree(args.git_ref, files)
     version = plistlib.loads(files["Info.plist"])["CFBundleShortVersionString"]
-    require(plistlib.loads(files["Info.plist"])["CFBundleVersion"] == "33", "wrong build")
+    require(plistlib.loads(files["Info.plist"])["CFBundleVersion"] == "34", "wrong build")
     require(version == VERSION.split("-")[0], "wrong release version in Info.plist")
     if args.bin:
         binaries = args.bin.resolve()

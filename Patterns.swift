@@ -70,15 +70,15 @@ final class RepeatPicker: NSView {
   private let referenceBox: Box
   private let narrowReference: Box
   private var inspectingReference = false
-  let inspect = NSButton(title: "看原框", target: nil, action: nil)
+  let inspect = NSButton(title: T("看原框"), target: nil, action: nil)
   private(set) var contextBox: Box?
   private let source: CGImage
   private let limit: Int
   private let reference = NSImageView()
   private let comparison = NSImageView()
-  private let hint = NSTextField(labelWithString: "左为原选区，右为候选")
+  private let hint = NSTextField(labelWithString: T("左为原选区，右为候选"))
   private let nearby = NSImageView()
-  let showNearby = NSButton(checkboxWithTitle: "查看候选周边原文", target: nil, action: nil)
+  let showNearby = NSButton(checkboxWithTitle: T("查看候选周边原文"), target: nil, action: nil)
   var showsContext: Bool { !nearby.isHidden && nearby.image != nil }
   private let position = NSTextField(labelWithString: "")
   private(set) var comparing = 0
@@ -155,7 +155,7 @@ final class RepeatPicker: NSView {
     guard candidates.indices.contains(i) else { return }
     let nearbyOn = showNearby.state == .on
     inspect.isHidden = !nearbyOn
-    inspect.title = inspectingReference ? "看候选" : "看原框"
+    inspect.title = inspectingReference ? T("看候选") : T("看原框")
     let b = inspectingReference ? referenceBox : candidates[i]
     let reduced = inspectingReference ? narrowReference : narrowCandidates[i]
     let outline = narrowMargin ? reduced : b
@@ -165,17 +165,17 @@ final class RepeatPicker: NSView {
     reference.isHidden = nearbyOn
     comparison.isHidden = nearbyOn
     if !nearbyOn {
-      hint.stringValue = "左为原选区，右为候选"
+      hint.stringValue = T("左为原选区，右为候选")
     } else if contextBox == nil {
-      hint.stringValue = "暂时无法显示周边原文"
+      hint.stringValue = T("暂时无法显示周边原文")
     } else if inspectingReference {
-      hint.stringValue = "检查原头像是否在蓝框内"
+      hint.stringValue = T("检查原头像是否在蓝框内")
     } else {
-      hint.stringValue = choices[i].isEnabled ? "蓝框为勾选后的遮挡范围" : "与必留区冲突，不能勾选"
+      hint.stringValue = choices[i].isEnabled ? T("蓝框为勾选后的遮挡范围") : T("与必留区冲突，不能勾选")
     }
     comparison.image = nearbyOn ? nil : detail(b)
-    let label = inspectingReference ? "原框" : "第 \(i+1) 处"
-    position.stringValue = "\(label) · 图长 \(Int(b.rect.midY*100/CGFloat(source.height)))%"
+    let label = inspectingReference ? T("原框") : (AppLanguage.isEnglish ? "Item \(i+1)" : "第 \(i+1) 处")
+    position.stringValue = (AppLanguage.isEnglish ? "\(label) · \(Int(b.rect.midY*100/CGFloat(source.height)))% down" : "\(label) · 图长 \(Int(b.rect.midY*100/CGFloat(source.height)))%")
   }
   override func draw(_ rect: NSRect) {
     NSColor.windowBackgroundColor.setFill()
@@ -184,7 +184,7 @@ final class RepeatPicker: NSView {
   }
   private var choices = [NSButton]()
   private let countLabel = NSTextField(labelWithString: "")
-  let narrow = NSButton(checkboxWithTitle: "原框和新框仅留 8 像素，框小会露边", target: nil, action: nil)
+  let narrow = NSButton(checkboxWithTitle: T("原框和新框仅留 8 像素，框小会露边"), target: nil, action: nil)
   var narrowMargin: Bool { narrow.isEnabled && narrow.state == .on }
   var selected: [Box] {
     zip(candidates, choices).compactMap { b, c in c.isEnabled && c.state == .on ? b : nil }
@@ -208,12 +208,12 @@ final class RepeatPicker: NSView {
     for (i, v) in [reference, comparison].enumerated() {
       v.imageScaling = .scaleProportionallyUpOrDown
       v.frame = NSRect(x: i * 102 + 4, y: 0, width: 93, height: 93)
-      v.setAccessibilityLabel(i == 0 ? "参考图案" : "当前候选")
+      v.setAccessibilityLabel(i == 0 ? T("参考图案") : T("当前候选"))
       addSubview(v)
     }
     nearby.frame = NSRect(x:4,y:0,width:195,height:93)
     nearby.imageScaling = .scaleProportionallyUpOrDown
-    nearby.setAccessibilityLabel("候选周围的原图")
+    nearby.setAccessibilityLabel(T("候选周围的原图"))
     addSubview(nearby)
     hint.frame = NSRect(x: 218, y: 9, width: 196, height: 21)
     addSubview(hint)
@@ -224,15 +224,15 @@ final class RepeatPicker: NSView {
     showNearby.state = .off
     showNearby.target = self
     showNearby.action = #selector(toggleContext)
-    showNearby.toolTip = "先停止共享屏幕。移到缩略图可查看对应的原图与周边文字，不影响勾选。"
+    showNearby.toolTip = T("先停止共享屏幕。移到缩略图可查看对应的原图与周边文字，不影响勾选。")
     addSubview(showNearby)
     let all = NSButton(
-      title: candidates.count > limit ? "选前 \(limit) 处" : "全选可用项", target: self,
+      title: candidates.count > limit ? (AppLanguage.isEnglish ? "First \(limit)" : "选前 \(limit) 处") : T("全选可用项"), target: self,
       action: #selector(toggleAll(_:)))
     all.tag = 0
     all.frame = NSRect(x: 0, y: 100, width: 110, height: 31)
     addSubview(all)
-    let none = NSButton(title: "取消勾选", target: self, action: #selector(toggleAll(_:)))
+    let none = NSButton(title: T("取消勾选"), target: self, action: #selector(toggleAll(_:)))
     none.tag = 1
     none.frame = NSRect(x: 110, y: 100, width: 95, height: 31)
     addSubview(none)
@@ -246,14 +246,14 @@ final class RepeatPicker: NSView {
     narrow.action = #selector(toggleContext)
     narrow.toolTip =
       canNarrow
-      ? "仅当原框紧贴完整图案时使用。原图边缘不再收窄。"
-      : "自动原框或超过 64 处的候选不能整组收窄。"
+      ? T("仅当原框紧贴完整图案时使用。原图边缘不再收窄。")
+      : T("自动原框或超过 64 处的候选不能整组收窄。")
     addSubview(narrow)
     inspect.frame = NSRect(x: 318, y: 130, width: 86, height: 30)
     inspect.target = self
     inspect.action = #selector(toggleReference)
     inspect.isHidden = true
-    inspect.toolTip = "切换原框与当前候选。若有露边，取消收窄或重新拖框。"
+    inspect.toolTip = T("切换原框与当前候选。若有露边，取消收窄或重新拖框。")
     addSubview(inspect)
     let scroll = NSScrollView(frame: NSRect(x: 0, y: 164, width: 416, height: height - 164))
     scroll.hasVerticalScroller = true
@@ -265,7 +265,7 @@ final class RepeatPicker: NSView {
       let isExact = exact.contains(b)
       let conflict = keep.contains { $0.rect.intersects(b.rect) }
       let edge = b.y0 == 0 || b.y1 == raster.height
-      let kind = conflict ? "必留" : isExact ? "相同" : edge ? "边缘" : "相似"
+      let kind = conflict ? T("必留") : isExact ? T("相同") : edge ? T("边缘") : T("相似")
       let button = NSButton(
         checkboxWithTitle: "\(index+1) · \(kind)", target: self, action: #selector(checked(_:)))
       button.tag = index
@@ -275,7 +275,7 @@ final class RepeatPicker: NSView {
       button.frame = NSRect(x: x + 3, y: y + 70, width: 94, height: 23)
       button.state = isExact && !conflict && candidates.count <= limit ? .on : .off
       button.isEnabled = !conflict
-      button.setAccessibilityLabel("第 \(index+1) 处，\(kind)，距图首 \(b.y0) 像素")
+      button.setAccessibilityLabel((AppLanguage.isEnglish ? "Item \(index+1), \(kind), \(b.y0) px from top" : "第 \(index+1) 处，\(kind)，距图首 \(b.y0) 像素"))
       let thumb = Thumb(frame: NSRect(x: x + 7, y: y, width: 84, height: 68))
       thumb.isBordered = false
       thumb.imagePosition = .imageOnly
@@ -285,7 +285,7 @@ final class RepeatPicker: NSView {
       thumb.picker = self
       thumb.tag = index
       thumb.isEnabled = !conflict
-      thumb.toolTip = conflict ? "与必留区相交，请单独检查" : "第 \(index+1) 处 · 点击切换"
+      thumb.toolTip = conflict ? T("与必留区相交，请单独检查") : (AppLanguage.isEnglish ? "Item \(index+1) · Click to toggle" : "第 \(index+1) 处 · 点击切换")
       thumb.setAccessibilityLabel(thumb.toolTip)
       if let crop = image.cropping(to: b.rect) {
         thumb.image = NSImage(cgImage: crop, size: b.rect.size)
@@ -332,16 +332,16 @@ final class RepeatPicker: NSView {
     changed()
   }
   @objc func changed() {
-    countLabel.stringValue = "选中 \(selected.count) / \(choices.count) 处"
+    countLabel.stringValue = (AppLanguage.isEnglish ? "\(selected.count) / \(choices.count) selected" : "选中 \(selected.count) / \(choices.count) 处")
   }
   func choose() -> [Box] {
     let prompt = NSAlert()
-    prompt.messageText = "核对同列图案"
-    let initial = choices.count > limit ? "候选较多，本次最多选 \(limit) 处。可再次查找。" : "只预选像素相同的图案。"
-    prompt.informativeText = initial + "移到缩略图比对，点击勾选。同色图标也可能是按钮。先停止共享再看周边原文。收窄前请点「看原框」。必留项不能勾选。仍须逐屏查漏。"
+    prompt.messageText = T("核对同列图案")
+    let initial = choices.count > limit ? (AppLanguage.isEnglish ? "Select up to \(limit) at a time. Search again for more." : "候选较多，本次最多选 \(limit) 处。可再次查找。") : T("只预选像素相同的图案。")
+    prompt.informativeText = initial + T("移到缩略图比对，点击勾选。同色图标也可能是按钮。先停止共享再看周边原文。收窄前请点「看原框」。必留项不能勾选。仍须逐屏查漏。")
     prompt.accessoryView = self
-    prompt.addButton(withTitle: "取消")
-    prompt.addButton(withTitle: "补遮选中项")
+    prompt.addButton(withTitle: T("取消"))
+    prompt.addButton(withTitle: T("补遮选中项"))
     return prompt.runModal() == .alertSecondButtonReturn ? selected : []
   }
 }
@@ -353,7 +353,7 @@ extension Desk {
       board.selection != nil && !board.marking && !board.locked && !board.plan.reveal
     ) { d in
       d.pickRepeats { $0.choose() }
-    }.toolTip = "贴着头像拖框，核对同列相同和相似图案。仅限结束共享后使用。"
+    }.toolTip = T("贴着头像拖框，核对同列相同和相似图案。仅限结束共享后使用。")
   }
 
   func pickRepeats(_ choose: (RepeatPicker) -> [Box]) {
@@ -419,8 +419,8 @@ extension Desk {
       centerCanvas(CGPoint(x: r.midX, y: r.midY))
       message =
         candidates.count > 64
-        ? "已补遮 \(matches.count) 处 · 还有候选"
-        : picker.narrowMargin ? "已收窄留边 · Tab 逐框检查" : "补遮 \(matches.count) 处 · Tab 逐框检查"
+        ? (AppLanguage.isEnglish ? "\(matches.count) masked · More matches" : "已补遮 \(matches.count) 处 · 还有候选")
+        : picker.narrowMargin ? T("已收窄留边 · Tab 逐框检查") : (AppLanguage.isEnglish ? "\(matches.count) masked · Tab to inspect" : "补遮 \(matches.count) 处 · Tab 逐框检查")
       refresh()
     } catch { problem(error) }
   }
@@ -428,7 +428,7 @@ extension Desk {
 
 enum PatternSearch: LocalizedError {
   case lowDetail
-  var errorDescription: String? { "图案细节不足。请框住完整头像，或逐处手动补遮。" }
+  var errorDescription: String? { T("图案细节不足。请框住完整头像，或逐处手动补遮。") }
 }
 // Suggestions only. A compressed duplicate is not identity evidence.
 // Search the selected column with 3 px horizontal tolerance, then compare

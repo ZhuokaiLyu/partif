@@ -91,33 +91,33 @@ final class EvidenceView: NSView {
     }
     func menu(_ v:NSPopUpButton,_ name:String,_ items:[String],_ x:Int,_ y:Int,_ w:Int,_ action:Selector) {
       v.frame = CGRect(x:x,y:y,width:w,height:32); v.addItems(withTitles:items.map(T))
-      v.setAccessibilityLabel(name); v.target = self; v.action = action; v.controlSize = .large; addSubview(v)
+      v.setAccessibilityLabel(T(name)); v.target = self; v.action = action; v.controlSize = .large; addSubview(v)
     }
-    label(title,"仅公开所选",24,24,260,36,26,.bold)
+    label(title,T("仅公开所选"),24,24,260,36,26,.bold)
     label(hint,"",24,70,256,68,14,.regular)
-    button(demo,"报错示例",18,141,128,#selector(example))
-    button(flow,"对话示例",154,141,128,#selector(chat))
-    button(openPNG,"打开PNG…",18,179,264,#selector(loadPNG))
+    button(demo,T("报错示例"),18,141,128,#selector(example))
+    button(flow,T("对话示例"),154,141,128,#selector(chat))
+    button(openPNG,T("打开PNG…"),18,179,264,#selector(loadPNG))
     button(shortcut,"",18,222,264,#selector(quick))
-    button(undo,"撤回一框",18,260,128,#selector(removeLast))
-    button(reset,"清空选区",154,260,128,#selector(clearBoxes))
-    menu(style,"成品版式",LayoutKind.allCases.map{$0.title},20,304,260,#selector(changeStyle))
-    menu(category,"允许写在图上的类别",DisclosureChoice.categories,20,340,260,#selector(changeCategory))
-    button(main,"预览实际成品",18,390,264,#selector(review),true)
-    button(consent,"已逐处核对，允许导出",Int(frame.width)-237,Int(frame.height)-63,218,#selector(confirm),true)
+    button(undo,T("撤回一框"),18,260,128,#selector(removeLast))
+    button(reset,T("清空选区"),154,260,128,#selector(clearBoxes))
+    menu(style,T("成品版式"),LayoutKind.allCases.map{$0.title},20,304,260,#selector(changeStyle))
+    menu(category,T("允许写在图上的类别"),DisclosureChoice.categories,20,340,260,#selector(changeCategory))
+    button(main,T("预览实际成品"),18,390,264,#selector(review),true)
+    button(consent,T("已逐处核对，允许导出"),Int(frame.width)-237,Int(frame.height)-63,218,#selector(confirm),true)
     consent.autoresizingMask = [.minXMargin,.minYMargin]
-    button(revise,"返回修改",18,428,264,#selector(back))
-    button(saveButton,"另存 PNG…",18,466,128,#selector(save))
-    button(copyButton,"复制图片",154,466,128,#selector(copyImage))
-    button(listButton,"交割清单…",18,504,264,#selector(openList))
-    button(survey,"体验反馈与本次统计…",18,433,264,#selector(feedback))
+    button(revise,T("返回修改"),18,428,264,#selector(back))
+    button(saveButton,T("另存 PNG…"),18,466,128,#selector(save))
+    button(copyButton,T("复制图片"),154,466,128,#selector(copyImage))
+    button(listButton,T("交割清单…"),18,504,264,#selector(openList))
+    button(survey,T("体验反馈与本次统计…"),18,433,264,#selector(feedback))
     label(header,"",326,22,490,32,17,.semibold)
-    menu(scale,"画面缩放",["适应窗口","原大","放大 2 倍"],Int(frame.width)-154,17,134,#selector(zoom))
+    menu(scale,T("画面缩放"),[T("适应窗口"),T("原大"),T("放大 2 倍")],Int(frame.width)-154,17,134,#selector(zoom))
     scale.autoresizingMask = [.minXMargin]
     label(status,"",326,Int(frame.height)-68,Int(frame.width)-356,60,14,.medium)
     status.autoresizingMask = [.width,.minYMargin]
     let notice = NSTextField(wrappingLabelWithString:"")
-    label(notice,"请先停止屏幕共享，用示例练习。框内内容会原样公开，关闭窗口将清空选区。",24,553,254,62,13,.medium)
+    label(notice,T("请先停止屏幕共享，用示例练习。框内内容会原样公开，关闭窗口将清空选区。"),24,553,254,62,13,.medium)
     scroll.frame = CGRect(x:320,y:70,width:frame.width-340,height:frame.height-152)
     scroll.hasVerticalScroller = true; scroll.hasHorizontalScroller = true; scroll.autohidesScrollers = true
     scroll.drawsBackground = false; scroll.autoresizingMask = [.width,.height]
@@ -158,7 +158,7 @@ final class EvidenceView: NSView {
     style.isEnabled = editing && loaded
     category.isHidden = session.choice.layout != .capsule; category.isEnabled = editing
     shortcut.isEnabled = editing && sample != 0
-    shortcut.title = sample == 2 ? "选取两条流程消息" : (sample == 1 ? "仅选错误码 E407" : "在原图上拖动框选")
+    shortcut.title = sample == 2 ? T("选取两条流程消息") : (sample == 1 ? T("仅选错误码 E407") : T("在原图上拖动框选"))
     reset.isEnabled = editing && n>0; undo.isEnabled = reset.isEnabled
     revise.isEnabled = !editing
     main.isEnabled = n>0 && editing
@@ -174,13 +174,13 @@ final class EvidenceView: NSView {
     copyButton.frame.origin.y = 280
     listButton.frame.origin.y = 320
     saveButton.isEnabled = ready; copyButton.isEnabled = ready; listButton.isEnabled = session.canList
-    title.stringValue = editing ? "仅公开所选" : (ready ? "保存或复制" : "核对成品")
-    hint.stringValue = editing ? "默认全隐藏。只框可公开的内容，最多 4 框。\nSelect only what you can share." : "框内内容将完整保留。请核对文字和边缘。\nCheck every edge before export."
-    header.stringValue = editing ? (loaded ? "本机原图   /   \(sample == 0 ? "PNG" : "虚构示例")     ·     已选 \(n) 处" : "请选择一张PNG") : "实际成品   /   PNG     ·     \(result!.width) × \(result!.height)"
-    var info = ["片段按框选顺序排列，省去原位置。","类别会写入成品。默认不标类别。","保留原图尺寸和片段位置，可能暴露布局。"][session.choice.layout.rawValue]
-    if editing && n == 0 { info = "还没有选区。拖框或点示例选取按钮，然后预览。 / Select, then preview." }
-    if !editing && !ready { info = session.choice.layout == .ink ? "墨迹保留位置和原尺寸，可能暴露布局。" : "请放大检查边缘、文字与图标，确认后才可保存。" }
-    if ready { info = "另存或复制后可预览交割清单。剪贴板可能被其他软件留存。" }
+    title.stringValue = editing ? T("仅公开所选") : (ready ? T("保存或复制") : T("核对成品"))
+    hint.stringValue = editing ? T("默认全隐藏。只框可公开的内容，最多 4 框。") : T("框内内容将完整保留。请核对文字和边缘。")
+    header.stringValue = editing ? (loaded ? "本机原图   /   \(sample == 0 ? "PNG" : "虚构示例")     ·     已选 \(n) 处" : T("请选择一张PNG")) : (AppLanguage.isEnglish ? "Output   /   PNG     ·     \(result!.width) × \(result!.height)" : "实际成品   /   PNG     ·     \(result!.width) × \(result!.height)")
+    var info = [T("片段按框选顺序排列，省去原位置。"),T("类别会写入成品。默认不标类别。"),T("保留原图尺寸和片段位置，可能暴露布局。")][session.choice.layout.rawValue]
+    if editing && n == 0 { info = T("还没有选区。拖框或点示例选取按钮，然后预览。") }
+    if !editing && !ready { info = session.choice.layout == .ink ? T("墨迹保留位置和原尺寸，可能暴露布局。") : T("请放大检查边缘、文字与图标，确认后才可保存。") }
+    if ready { info = T("另存或复制后可预览交割清单。剪贴板可能被其他软件留存。") }
     if AppLanguage.isEnglish {
       shortcut.title = T(shortcut.title)
       title.stringValue = T(title.stringValue)
@@ -197,7 +197,7 @@ final class EvidenceView: NSView {
     session.replace(nil)
     sample = 0
     didReview = false
-    refresh("操作失败或文件已变化。请重新打开、核对，勿粘贴旧内容。 / Reopen and review. Do not paste.")
+    refresh(T("操作失败或文件已变化。请重新打开、核对，勿粘贴旧内容。"))
   }
   func attempt(_ f:() throws -> Void) {
     let reviewing = session.preview != nil
@@ -205,9 +205,9 @@ final class EvidenceView: NSView {
       if reviewing { closeFailedReview(); return }
       session.invalidate()
       if session.input == nil {
-        refresh("未打开。请改用单张 8 位 RGB/RGBA PNG，最长边 4096。 / Choose one supported PNG.")
+        refresh(T("未打开。请改用单张 8 位 RGB/RGBA PNG，最长边 4096。"))
       } else {
-        refresh(((error as? Issue)?.errorDescription ?? "操作失败，请重新核对。") + " / Check selection or reopen PNG.")
+        refresh(T((error as? Issue)?.errorDescription ?? "操作失败，请重新核对。"))
       }
     }
   }
@@ -223,7 +223,7 @@ final class EvidenceView: NSView {
   @objc func loadPNG(){
     let p = NSOpenPanel()
     p.allowedContentTypes = [.png]; p.allowsMultipleSelection = false
-    p.message = "仅打开虚构样本，原图会完整显示。"
+    p.message = T("仅打开虚构样本，原图会完整显示。")
     if p.runModal() == .OK { load(p.urls) }
   }
   func load(_ urls:[URL]) {
@@ -246,13 +246,13 @@ final class EvidenceView: NSView {
   @objc func changeCategory(){ session.configure(DisclosureChoice(layout:.capsule,category:category.indexOfSelectedItem)); refresh() }
   @objc func review(){ guard session.preview == nil else { return }; attempt { try session.prepare(); didReview = true; refresh() } }
   @objc func confirm(){ attempt { try session.confirm(session.revision); refresh() } }
-  @objc func back(){ session.invalidate(); refresh("原图仅供选取。之前的确认和交割清单已失效。") }
+  @objc func back(){ session.invalidate(); refresh(T("原图仅供选取。之前的确认和交割清单已失效。")) }
   @objc func save(){
     let p = NSOpenPanel()
     p.canChooseFiles = false; p.canChooseDirectories = true; p.canCreateDirectories = true
     p.prompt = T("存入新子目录"); p.message = T("仅选本地非同步目录。新建独立目录保存 evidence.png。")
     guard p.runModal() == .OK, let parent = p.url else {
-      refresh("已取消本次保存。 / Save cancelled.")
+      refresh(T("已取消本次保存。"))
       return
     }
     saveAt(parent)
@@ -260,43 +260,43 @@ final class EvidenceView: NSView {
   func saveAt(_ parent:URL){
     attempt {
       let dir = try session.save(session.revision,parent:parent)
-      refresh("已另存至 " + dir.lastPathComponent + " / evidence.png。可预览交割清单。")
+      refresh(T("已另存至 ") + dir.lastPathComponent + T(" / evidence.png。可预览交割清单。"))
     }
   }
   @objc func copyImage(){ copyTo(.general) }
   func copyTo(_ board:NSPasteboard){
-    attempt { try session.copyPNG(session.revision,board:board); refresh("图片已复制。先粘贴图片，再复制清单。") }
+    attempt { try session.copyPNG(session.revision,board:board); refresh(T("图片已复制。先粘贴图片，再复制清单。")) }
   }
   @objc func openList(){ presentList(to:.general) }
   @objc func updateList(){
     let selected = Set(listChecks.indices.filter{listChecks[$0].state == .on})
-    summary.stringValue = (try? session.checklist(listID,categories:selected,kept:listKeep.indexOfSelectedItem,reason:listWhy.indexOfSelectedItem)) ?? "出件已失效，请取消并重新核对。"
+    summary.stringValue = (try? session.checklist(listID,categories:selected,kept:listKeep.indexOfSelectedItem,reason:listWhy.indexOfSelectedItem)) ?? T("出件已失效，请取消并重新核对。")
   }
   func presentList(to board:NSPasteboard,show:SessionFeedback.Presenter = {$0.runModal()}) {
     guard session.canList else { return }
     let dialog = NSAlert()
-    dialog.messageText = "交割清单"
-    dialog.informativeText = "仅勾选你已核实遮挡、也愿意透露的类别。默认省略类别。复制将替换剪贴板，不会发送。"
+    dialog.messageText = T("交割清单")
+    dialog.informativeText = T("仅勾选你已核实遮挡、也愿意透露的类别。默认省略类别。复制将替换剪贴板，不会发送。")
     let v = NSView(frame:NSRect(x:0,y:0,width:410,height:238))
     listChecks = EvidenceSession.hidden.enumerated().map { i,s in
-      let b = NSButton(checkboxWithTitle:s,target:self,action:#selector(updateList))
+      let b = NSButton(checkboxWithTitle:T(s),target:self,action:#selector(updateList))
       b.frame = CGRect(x:i%3*134,y:206-i/3*32,width:132,height:26); v.addSubview(b); return b
     }
     for (i,m) in [listKeep,listWhy].enumerated(){
-      let label = NSTextField(labelWithString:i == 0 ? "已保留" : "理由")
+      let label = NSTextField(labelWithString:i == 0 ? T("已保留") : T("理由"))
       label.frame = CGRect(x:0,y:137-i*34,width:70,height:25); v.addSubview(label)
-      m.removeAllItems(); m.addItems(withTitles:i == 0 ? EvidenceSession.kept : EvidenceSession.reasons)
+      m.removeAllItems(); m.addItems(withTitles:(i == 0 ? EvidenceSession.kept : EvidenceSession.reasons).map(T))
       m.target = self; m.action = #selector(updateList); m.setAccessibilityLabel(label.stringValue)
       m.frame = CGRect(x:76,y:137-i*34,width:328,height:28); v.addSubview(m)
     }
     if session.choice.category != 0 {
       listKeep.removeAllItems()
-      listKeep.addItem(withTitle:DisclosureChoice.categories[session.choice.category]); listKeep.isEnabled = false
+      listKeep.addItem(withTitle:T(DisclosureChoice.categories[session.choice.category])); listKeep.isEnabled = false
     } else { listKeep.isEnabled = true }
     summary.frame = CGRect(x:0,y:0,width:404,height:90)
     summary.font = .systemFont(ofSize:15,weight:.medium); v.addSubview(summary)
     listID = session.revision
-    dialog.accessoryView = v; dialog.addButton(withTitle:"取消"); dialog.addButton(withTitle:"复制清单")
+    dialog.accessoryView = v; dialog.addButton(withTitle:T("取消")); dialog.addButton(withTitle:T("复制清单"))
     updateList()
     defer { summary.stringValue = ""; listChecks = [] }
     guard session.canList else { closeFailedReview(); return }
@@ -306,7 +306,7 @@ final class EvidenceView: NSView {
       attempt {
         try session.copyList(listID,categories:Set(listChecks.indices.filter{listChecks[$0].state == .on}),
           kept:listKeep.indexOfSelectedItem,reason:listWhy.indexOfSelectedItem,preview:summary.stringValue,board:board)
-        refresh("清单已复制。发送前请核对对应图片。")
+        refresh(T("清单已复制。发送前请核对对应图片。"))
       }
     }
   }

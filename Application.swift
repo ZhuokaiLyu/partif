@@ -10,9 +10,28 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
   @objc private func useEnglish() { changeLanguage(.english) }
   private func changeLanguage(_ language: AppLanguage) {
     let field = desk.jobs.field
-    let defaultText = field.stringValue == desk.jobs.defaultCommand
+    let input = field.stringValue
+    let previous = desk.jobs.raw
+    let isDefault = input == desk.jobs.defaultCommand
+    let generated = desk.jobs.demo || input == previous?.displayCommand || input == previous?.displayRequest
     AppLanguage.select(language)
-    if defaultText { field.stringValue = desk.jobs.defaultCommand }
+    if isDefault {
+      field.stringValue = desk.jobs.defaultCommand
+    } else if generated, let previous, !Brief.isRevision(input) {
+      // Do not reinterpret free text or change the effective task when switching languages.
+      let pairs = [(Brief.example, "Use ocean blue frosted ink to hide names and phone numbers."),
+                   ("遮住姓名和电话", "Hide names and phone numbers."),
+                   ("遮住邮箱", "Hide email addresses."),
+                   ("遮住邮箱和路径", "Hide email addresses and file paths."),
+                   (previous.command, previous.commandEnglish), (previous.request, Brief(targets: previous.targets, finish: .solid, keep: previous.keep).commandEnglish)]
+      if let pair = pairs.first(where: { $0.0 == input || $0.1 == input }) {
+        let replacement = language == .english ? pair.1 : pair.0
+        if (try? Brief.parse(replacement))?.command == previous.command { field.stringValue = replacement }
+      }
+    }
+    desk.jobs.status = translatedState(desk.jobs.status)
+    desk.jobs.groupIssues = desk.jobs.groupIssues.mapValues(translatedState)
+    desk.message = translatedState(desk.message)
     field.placeholderString = desk.jobs.defaultCommand
     desk.board.setAccessibilityLabel(T("打码画布"))
     installMenu()
@@ -231,6 +250,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
   @objc func feedback() { desk.jobs.feedback.present() }
   func validateMenuItem(_ item: NSMenuItem) -> Bool {
     guard let desk else { return false }
+    defer { item.title = T(item.title) }
     if item.action == #selector(stop) { return desk.task != nil }
     guard !desk.busy, desk.board.drawing == nil else { return false }
     if desk.repair != nil {

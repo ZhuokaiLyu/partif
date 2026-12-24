@@ -6,7 +6,7 @@
 
 The manual `Bilingual macOS candidate` Actions workflow builds all three programs on GitHub's standard macOS runner, runs the packaged self-test and existing test script, and checks bilingual CLI help. Its result must be read from GitHub before citing it. Full release approval still requires the real-Mac checklist in [Release.md](Release.md).
 
-RC18 的 Tests/window.sh 会短暂打开本地窗口，用虚构消息核对跨窗口选取、另存、确认失效和任务保留。Tests/evidence.sh 独立检查 PNG 结构、选区、剪贴板和失败路径。
+RC19 的 Tests/window.sh 会短暂打开本地窗口，用虚构消息核对跨窗口选取、另存、确认失效和任务保留。Tests/evidence.sh 独立检查 PNG 结构、选区、剪贴板和失败路径。
 
 从源码根目录运行。需要登录的 macOS 图形会话、Swift 工具链及用于生成测试文档和独立解析成品的 Python 环境。应用本身不依赖 Python。测试只应在独立的、空的 QA 目录运行，脚本会重建固定名称的测试样本。下列命令使用同一套临时样本。除手动配置开发依赖外，不需连接外部服务。
 
@@ -204,3 +204,7 @@ bash Tests/handoff.sh
 
 第一步检查人工确认流程、撤销、取消、源任务变化、部分保存、合图回读、重复副本和写入中断，输出 measure.json。脚本替人点击确认，只验证行为。第二步对 6 种版面和 8 种情形打分，在 challenge.json 中保留全部组合。按组看 count、leaks、damage 和 usable，不将被拦截的组排除。比较普通遮挡与额外检查时，两者共享同一份处理图。排除词分支假设事先知道固定代号，在同语言的所有组中填同一项。未知代号不能照此推断。首次运行后这些素材即属于回归样本。
 构建 25 同时检查多张疑点、旧确认失效、改变顺序和原编号对应关系。6 组错序另用已知正确的顺序重排。验证每张输出字节与原副本一致、长图逐块像素相同。操作者必须知道正确顺序，这组对照不能证明用户会发现错序。
+
+## RC19 language regression
+
+Run the LanguageTests driver above without language overrides. It checks both directions of switching, the translation tables, status messages, accessible labels, menu titles, feedback dialogs, detection controls, style serialization, booking and support OCR, invoice readback, and the PNG approval step. It saves screenshots in the test folder. Inspect the rendered samples for clipped text. The separate window test uses Simplified Chinese for the byte comparison with the existing Chinese reference image. The samples are fictional. Never use customer files as fixtures.

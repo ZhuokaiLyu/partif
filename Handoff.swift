@@ -33,7 +33,7 @@ struct Handoff {
   private(set) var cursor = 0
   var finished: Bool { cursor == images.count }
   var prompt: String {
-    mode == .support ? Self.prompts[cursor] : "核对隐私、顺序与所需信息"
+    mode == .support ? T(Self.prompts[cursor]) : T("核对隐私、顺序与所需信息")
   }
 
   init(
@@ -42,11 +42,11 @@ struct Handoff {
   ) throws {
     let count = work.items.count
     guard (2...100).contains(count), mode != .support || count == 3 else {
-      throw Problem(slot: 0, note: "三图报障需要依次提供版本、时间和错误码三张图")
+      throw Problem(slot: 0, note: T("三图报障需要依次提供版本、时间和错误码三张图"))
     }
     let positions = order ?? Array(work.items.indices)
     guard order == nil || (count <= 6 && positions.sorted() == Array(work.items.indices)) else {
-      throw Problem(slot: 0, note: "顺序无效，请重新核对")
+      throw Problem(slot: 0, note: T("顺序无效，请重新核对"))
     }
     slots = positions
     var copies = [Data]()
@@ -57,11 +57,11 @@ struct Handoff {
       guard item.index == i + 1, item.image, item.pages == 1, item.verifiedPages == 1,
         item.manual || item.code == "review", let bytes = item.bytes, !bytes.isEmpty
       else {
-        throw Problem(slot: i, note: "第 \(i+1) 份没有可核对的单张图片，请先处理")
+        throw Problem(slot: i, note: (AppLanguage.isEnglish ? "Item \(i+1) needs a single processed image first." : "第 \(i+1) 份没有可核对的单张图片，请先处理"))
       }
       let key = SHA256.hash(data: bytes)
       if let other = seen[key] {
-        throw Problem(slot: i, note: "第 \(other+1)、\(i+1) 张副本相同，请检查是否选重")
+        throw Problem(slot: i, note: (AppLanguage.isEnglish ? "Images \(other+1) and \(i+1) are identical. Check for duplicates." : "第 \(other+1)、\(i+1) 张副本相同，请检查是否选重"))
       }
       seen[key] = i
       copies.append(bytes)
@@ -90,7 +90,7 @@ struct Handoff {
               inspectRow: { line, region in
                 hasText = hasText || !line.isEmpty
                 if !excluded.isEmpty && line.contains(excluded) { foundExcluded = true }
-                if ["内部代号", "内部编号", "仅供内部", "禁止外传", "internalonly", "confidential"].contains(
+                if ["内部代号", "内部编号", "仅供内部", "禁止外传", "internalid", "internalonly", "confidential"].contains(
                   where: line.contains)
                 {
                   restricted = true
@@ -106,35 +106,35 @@ struct Handoff {
                 }
               })
             if foundExcluded {
-              throw Problem(slot: i, note: "第 \(i+1) 张仍读到指定排除词，请修正后复查")
+              throw Problem(slot: i, note: (AppLanguage.isEnglish ? "Image \(i+1) still contains an excluded term. Edit and recheck." : "第 \(i+1) 张仍读到指定排除词，请修正后复查"))
             }
             if !hasText {
-              throw Problem(slot: i, note: "第 \(i+1) 张未能读到文字，无法检查，请逐张目检")
+              throw Problem(slot: i, note: (AppLanguage.isEnglish ? "No readable text in image \(i+1). Inspect manually." : "第 \(i+1) 张未能读到文字，无法检查，请逐张目检"))
             }
             if mode == .visual { return true }
             if let id = references.first {
               guard references.count == 1, issueReference == nil || issueReference == id else {
-                throw Problem(slot: i, note: "第 \(i+1) 张有不同的工单编号，请核对是否混入其他资料")
+                throw Problem(slot: i, note: (AppLanguage.isEnglish ? "Different ticket ID in image \(i+1). Check the file set." : "第 \(i+1) 张有不同的工单编号，请核对是否混入其他资料"))
               }
               issueReference = id
             }
             if links.flagged {
-              throw Problem(slot: i, note: "第 \(i+1) 张网址可能含访问凭据，请核对参数值")
+              throw Problem(slot: i, note: (AppLanguage.isEnglish ? "URL in image \(i+1) may contain credentials. Check parameters." : "第 \(i+1) 张网址可能含访问凭据，请核对参数值"))
             }
             if restricted {
-              throw Problem(slot: i, note: "第 \(i+1) 张有内部标记，请核对可公开范围")
+              throw Problem(slot: i, note: (AppLanguage.isEnglish ? "Internal label in image \(i+1). Check what you can share." : "第 \(i+1) 张有内部标记，请核对可公开范围"))
             }
             if rows == 1 && valid && !context {
-              throw Problem(slot: i, note: "第 \(i+1) 张缺少可识别的说明文字，请检查上下文")
+              throw Problem(slot: i, note: (AppLanguage.isEnglish ? "Image \(i+1) lacks readable context. Check its description." : "第 \(i+1) 张缺少可识别的说明文字，请检查上下文"))
             }
             if !residual.isEmpty {
-              throw Problem(slot: i, note: "第 \(i+1) 张还有疑似隐私，请核对邮箱、电话、密钥或路径")
+              throw Problem(slot: i, note: (AppLanguage.isEnglish ? "Check image \(i+1) for email, phone, keys or paths." : "第 \(i+1) 张还有疑似隐私，请核对邮箱、电话、密钥或路径"))
             }
             return mode == .common || (rows == 1 && valid)
           }
           guard match else {
             throw Problem(
-              slot: i, note: "原第 \(i+1) 张在第 \(position+1) 位，未读到唯一的\(Self.fields[position])行")
+              slot: i, note: (AppLanguage.isEnglish ? "Image \(i+1) at position \(position+1) needs one distinct \(T(Self.fields[position])) row." : "原第 \(i+1) 张在第 \(position+1) 位，未读到唯一的\(Self.fields[position])行"))
           }
         } catch let issue as Problem {
           if findings == nil { findings = issue } else { findings?.include(issue) }
@@ -347,7 +347,7 @@ final class HandoffOrder: NSView {
       addSubview(label)
       let menu = NSPopUpButton(
         frame: CGRect(x: x + 13, y: y + 3, width: w - 26, height: 27), pullsDown: false)
-      menu.addItems(withTitles: slots.map { "移至第 \($0+1) 位" })
+      menu.addItems(withTitles: slots.map { (AppLanguage.isEnglish ? "Move to \($0+1)" : "移至第 \($0+1) 位") })
       menu.target = self
       menu.tag = i
       menu.action = #selector(moveImage(_:))
@@ -370,11 +370,11 @@ final class HandoffOrder: NSView {
   private func render() {
     for (i, slot) in slots.enumerated() {
       views[i].image = thumbnails[slot]
-      let label = "第 \(i+1) 位   ·   原图序号 \(slot+1)"
+      let label = (AppLanguage.isEnglish ? "Position \(i+1)   ·   Original \(slot+1)" : "第 \(i+1) 位   ·   原图序号 \(slot+1)")
       labels[i].stringValue = label
-      menus[i].setAccessibilityLabel(label + "，选择新位置")
+      menus[i].setAccessibilityLabel(label + T("，选择新位置"))
       menus[i].selectItem(at: i)
-      menus[i].item(at: i)?.title = "当前位置 \(i+1)"
+      menus[i].item(at: i)?.title = (AppLanguage.isEnglish ? "Position \(i+1)" : "当前位置 \(i+1)")
     }
   }
 }
@@ -387,7 +387,7 @@ extension Desk {
       jobs.release()
       jobs.demo = true
       jobs.inputs = inputs
-      jobs.field.stringValue = "遮住邮箱和路径"
+      jobs.field.stringValue = T("遮住邮箱和路径")
       taskStatus("虚构报障三图 · 按回车处理，再点「整组核对」")
       refresh()
       focusTask()
@@ -413,12 +413,12 @@ extension Desk {
     guard matchesHandoff(revision), let work = jobs.receipt else { return }
     if let i = work.items.firstIndex(where: { $0.bytes == nil || !$0.image }) {
       jobs.selected = i
-      taskStatus("第 \(i+1) 份缺少图片副本，整组未另存", failure: true)
+      taskStatus((AppLanguage.isEnglish ? "Missing image for item \(i+1). Set not saved." : "第 \(i+1) 份缺少图片副本，整组未另存"), failure: true)
       refresh()
       return
     }
     let choice = NSAlert()
-    choice.messageText = "已停止共享屏幕？核对本轮 \(work.items.count) 张副本"
+    choice.messageText = (AppLanguage.isEnglish ? "Screen sharing off? Review \(work.items.count) copies" : "已停止共享屏幕？核对本轮 \(work.items.count) 张副本")
     choice.informativeText = """
       将显示本轮全部处理图。请确认属于同一件事，检查有无漏图、漏遮和误遮。原目录不变。
 
@@ -426,9 +426,9 @@ extension Desk {
       排除词限一项，按识别出的单行文字查找，可能漏查。不要输入密码。
       """
     let excluded = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 320, height: 28))
-    excluded.placeholderString = "选填 · 不应出现在任何图中的词"
-    excluded.setAccessibilityLabel("本次排除词，选填")
-    let arrange = NSButton(checkboxWithTitle: "先调整本次顺序", target: nil, action: nil)
+    excluded.placeholderString = T("选填 · 不应出现在任何图中的词")
+    excluded.setAccessibilityLabel(T("本次排除词，选填"))
+    let arrange = NSButton(checkboxWithTitle: T("先调整本次顺序"), target: nil, action: nil)
     if work.items.count <= 6 {
       let options = NSView(frame: NSRect(x: 0, y: 0, width: 430, height: 30))
       excluded.frame.size.width = 268
@@ -439,11 +439,11 @@ extension Desk {
     } else {
       choice.accessoryView = excluded
     }
-    choice.addButton(withTitle: "取消")
-    choice.addButton(withTitle: "通用检查")
-    let guided = choice.addButton(withTitle: "三图报障")
+    choice.addButton(withTitle: T("取消"))
+    choice.addButton(withTitle: T("通用检查"))
+    let guided = choice.addButton(withTitle: T("三图报障"))
     guided.isEnabled = work.items.count == 3
-    choice.addButton(withTitle: "逐张目检")
+    choice.addButton(withTitle: T("逐张目检"))
     if AppLanguage.isEnglish {
       choice.messageText = "Screen sharing off? Review \(work.items.count) images"
       choice.informativeText = "All copies will be visible. Check context, order and masks. General checks flag some private data and ticket conflicts. Support Trio requires version, time and error code in order. Visual review checks only duplicates and one optional excluded term. OCR may miss matches. Do not enter passwords."
@@ -475,14 +475,14 @@ extension Desk {
         return
       }
       let panel = NSAlert()
-      panel.messageText = "调整这次交付的顺序"
-      panel.informativeText = """
+      panel.messageText = T("调整这次交付的顺序")
+      panel.informativeText = AppLanguage.isEnglish ? "Choose a position below each preview. Read left to right, then top to bottom. These processed thumbnails can still reveal private data. Changes apply to this review and export only, not the task or draft order." : """
         选择图片下方的位置来移动，其他图随之顺移。请按从左到右、从上到下的顺序查看。只显示处理后的缩略图，仍可能漏遮。
         只影响这次核对及另存。任务清单和普通草稿的顺序不变。
         """
       panel.accessoryView = grid
-      panel.addButton(withTitle: "取消")
-      panel.addButton(withTitle: "按此顺序核对")
+      panel.addButton(withTitle: T("取消"))
+      panel.addButton(withTitle: T("按此顺序核对"))
       guard present(panel) == .alertSecondButtonReturn && matchesHandoff(revision) else { return }
       order = grid.slots
     } else {
@@ -518,10 +518,10 @@ extension Desk {
         case .success(let handoff):
           if let prior = self.jobs.groupWarning {
             let caution = NSAlert()
-            caution.messageText = "本轮之前有疑点，请特别核对"
-            caution.informativeText = prior + "。检查范围可能已改变，先前的排除词不会保留。请自行确认疑点已解决。"
-            caution.addButton(withTitle: "返回")
-            caution.addButton(withTitle: "继续逐张核对")
+            caution.messageText = T("本轮之前有疑点，请特别核对")
+            caution.informativeText = prior + T("。检查范围可能已改变，先前的排除词不会保留。请自行确认疑点已解决。")
+            caution.addButton(withTitle: T("返回"))
+            caution.addButton(withTitle: T("继续逐张核对"))
             guard present(caution) == .alertSecondButtonReturn, self.matchesHandoff(revision)
             else {
               self.taskStatus("整组未另存")
@@ -544,42 +544,42 @@ extension Desk {
     let n = group.images.count
     while matchesHandoff(revision) {
       let panel = NSAlert()
-      panel.addButton(withTitle: "退出")
+      panel.addButton(withTitle: T("退出"))
       if group.finished {
-        panel.messageText = "已逐张查看 · 确认这 \(n) 张要一起交付？"
+        panel.messageText = (AppLanguage.isEnglish ? "All viewed. Deliver these \(n) images together?" : "已逐张查看 · 确认这 \(n) 张要一起交付？")
         let detail =
           group.mode == .support
-          ? "依次为版本、时间、错误码。程序只检查了格式与部分隐私线索。"
-          : (group.mode == .common ? "检查了部分隐私和工单号冲突，未核对必留字段。" : "本次为目检，没有自动核对必留字段。")
+          ? T("依次为版本、时间、错误码。程序只检查了格式与部分隐私线索。")
+          : (group.mode == .common ? T("检查了部分隐私和工单号冲突，未核对必留字段。") : T("本次为目检，没有自动核对必留字段。"))
         panel.informativeText = """
           \(detail)
           请确认同一客户、同一件事、顺序和数量正确，所需上下文齐全，隐私已处理。另存为按顺序编号的 PNG，不含原件和原文件名。不会自动发送。
           """
         if group.reordered {
           panel.informativeText +=
-            "\n本次图序（原编号）  " + group.slots.map { String($0 + 1) }.joined(separator: " → ")
+            T("\n本次图序（原编号）  ") + group.slots.map { String($0 + 1) }.joined(separator: " → ")
         }
-        panel.addButton(withTitle: "确认并分图另存…")
-        panel.addButton(withTitle: "返回检查")
+        panel.addButton(withTitle: T("确认并分图另存…"))
+        panel.addButton(withTitle: T("返回检查"))
         if let bytes = group.strip, let image = NSImage(data: bytes) {
           panel.accessoryView = Self.previewPane(image)
-          panel.informativeText += "\n可改存为下方一张长图。请滚动确认整幅，接收平台可能缩小图片。"
-          panel.addButton(withTitle: "只存长图…")
+          panel.informativeText += T("\n可改存为下方一张长图。请滚动确认整幅，接收平台可能缩小图片。")
+          panel.addButton(withTitle: T("只存长图…"))
         }
       } else {
         let i = group.cursor
         jobs.selected = group.slots[i]
         guard let image = NSImage(data: group.images[i]) else {
-          taskStatus("第 \(i+1) 张无法预览，整组未另存", failure: true)
+          taskStatus((AppLanguage.isEnglish ? "Cannot preview image \(i+1). Set not saved." : "第 \(i+1) 张无法预览，整组未另存"), failure: true)
           return
         }
-        panel.messageText = "第 \(i+1) / \(n) 张   ·   " + group.prompt
-        if group.reordered { panel.messageText += "（原第 \(group.slots[i]+1) 张）" }
-        panel.informativeText = "请放大并滚动检查客户、上下文和隐私。网址可能含凭据，也可能被整行遮住。退出或修正后需重新核对。"
+        panel.messageText = (AppLanguage.isEnglish ? "Image \(i+1) / \(n)   ·   " : "第 \(i+1) / \(n) 张   ·   ") + group.prompt
+        if group.reordered { panel.messageText += (AppLanguage.isEnglish ? "(original \(group.slots[i]+1))" : "（原第 \(group.slots[i]+1) 张）") }
+        panel.informativeText = T("请放大并滚动检查客户、上下文和隐私。网址可能含凭据，也可能被整行遮住。退出或修正后需重新核对。")
         panel.accessoryView = Self.previewPane(image)
-        panel.addButton(withTitle: i + 1 == n ? "已核对，汇总" : "已核对，下一张")
-        panel.addButton(withTitle: "去修正").isEnabled = jobs.canRepair
-        if i > 0 { panel.addButton(withTitle: "上一张") }
+        panel.addButton(withTitle: i + 1 == n ? T("已核对，汇总") : T("已核对，下一张"))
+        panel.addButton(withTitle: T("去修正")).isEnabled = jobs.canRepair
+        if i > 0 { panel.addButton(withTitle: T("上一张")) }
       }
       if AppLanguage.isEnglish {
         if group.finished {
@@ -631,7 +631,7 @@ extension Desk {
     panel.canCreateDirectories = true
     panel.prompt = localizedPrompt("另存整组","Save Set")
     panel.message =
-      joined ? "只保存预览中的一张长图。请选择未同步的本机位置。" : "请选择未同步的本机位置。新建独立文件夹，另存 \(group.images.count) 张人工核对的副本。"
+      joined ? T("只保存预览中的一张长图。请选择未同步的本机位置。") : (AppLanguage.isEnglish ? "Choose an unsynced local folder. A new subfolder will contain \(group.images.count) reviewed copies." : "请选择未同步的本机位置。新建独立文件夹，另存 \(group.images.count) 张人工核对的副本。")
     if AppLanguage.isEnglish { panel.message = joined ? "Choose an unsynced local folder for one long image." : "Choose an unsynced local folder for the reviewed copies." }
     guard panel.runModal() == .OK, let parent = panel.url else {
       taskStatus("已取消整组另存")
@@ -645,7 +645,7 @@ extension Desk {
       let items = jobs.receipt?.items, group.slots.sorted() == Array(items.indices),
       group.slots.map({ items[$0].bytes }) == group.images.map(Optional.some)
     else { return }
-    let folder = (joined ? "partif-长图-" : "partif-整组-") + UUID().uuidString.prefix(8)
+    let folder = (joined ? T("partif-长图-") : T("partif-整组-")) + UUID().uuidString.prefix(8)
     let scoped = parent.startAccessingSecurityScopedResource()
     busy = true
     taskStatus("整组另存并回读…")
@@ -663,9 +663,9 @@ extension Desk {
             self.jobs.groupIssues.removeAll()
           }
           self.taskStatus(
-            joined ? "长图回读一致 · " + folder : "整组 \(group.images.count) 张回读一致 · " + folder)
+            joined ? T("长图回读一致 · ") + folder : (AppLanguage.isEnglish ? "\(group.images.count) images verified · " : "整组 \(group.images.count) 张回读一致 · ") + folder)
         case .failure(let error):
-          self.taskStatus((error as? Issue)?.errorDescription ?? "整组另存失败", failure: true)
+          self.taskStatus((error as? Issue)?.errorDescription ?? T("整组另存失败"), failure: true)
         }
         self.refresh()
       }

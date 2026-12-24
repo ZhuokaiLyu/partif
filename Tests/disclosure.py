@@ -11,7 +11,7 @@ base = Path(__file__).resolve().parent.parent
 test = root / "disclosure"
 subprocess.run(["swiftc", "-swift-version","5","-module-cache-path",str(root/"modules"),
                 "Pixel.swift","Finish.swift","Output.swift","Check.swift","Detect.swift",
-                "Batch.swift","Tests/Disclosure.swift","-o", str(test)], cwd=base,check=True)
+                "Localization.swift","Batch.swift","Tests/Disclosure.swift","-o", str(test)], cwd=base,check=True)
 faces = "/System/Library/Fonts/Hiragino Sans GB.ttc"
 cases = {}
 def add(kind, name, *, pts=31, night=False, compressed=False, gap=None,

@@ -10,7 +10,7 @@
     <key>CFBundleIconFile</key><string>partif.icns</string>
     <key>CFBundleExecutable</key><string>partif</string>
     <key>CFBundleShortVersionString</key><string>5.1.0</string>
-    <key>CFBundleVersion</key><string>33</string>
+    <key>CFBundleVersion</key><string>34</string>
     <key>CFBundleDocumentTypes</key>
     <array><dict>
         <key>CFBundleTypeName</key><string>图片、PDF 或文本</string>

@@ -76,7 +76,7 @@ enum StrictPNG {
 
 enum LayoutKind: Int, CaseIterable {
   case card, capsule, ink
-  var title: String { ["极简证据卡","信息胶囊","隐私墨迹"][rawValue] }
+  var title: String { [T("极简证据卡"),T("信息胶囊"),T("隐私墨迹")][rawValue] }
 }
 struct DisclosureChoice: Equatable {
   var layout = LayoutKind.card
@@ -226,6 +226,12 @@ final class EvidenceSession {
     }
     let names = categories.sorted().map { Self.hidden[$0] }.joined(separator:"、")
     let label = r.choice.category == 0 ? Self.kept[kept] : DisclosureChoice.categories[r.choice.category]
+    if AppLanguage.isEnglish {
+      let hidden = categories.sorted().map { T(Self.hidden[$0]) }.joined(separator: ", ")
+      var lines = ["Kept: " + T(label) + ".", hidden.isEmpty ? "Hidden: all other areas." : "Hidden: all other areas, including " + hidden + "."]
+      if reason > 0 { lines.append("Reason: " + T(Self.reasons[reason]) + ".") }
+      return lines.joined(separator:"\n")
+    }
     var lines = ["已保留：" + label + "。", names.isEmpty ? "已隐藏：其余区域。" : "已隐藏：其余区域，包括" + names + "。"]
     if reason > 0 { lines.append("原因：" + Self.reasons[reason] + "。") }
     return lines.joined(separator:"\n")

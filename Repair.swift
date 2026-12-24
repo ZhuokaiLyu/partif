@@ -140,7 +140,7 @@ extension TaskSession {
       receipt?.items[i].masks = entry.proposed.boxes.count
       receipt?.items[i].verifiedPages = 0
       receipt?.items[i].verifiedRows = 0
-      receipt?.items[i].detail = "沿用第 \(slot+1) 份补遮 · 待核对位置"
+      receipt?.items[i].detail = (AppLanguage.isEnglish ? "Masks from item \(slot+1) · Check alignment" : "沿用第 \(slot+1) 份补遮 · 待核对位置")
     }
     selected = first.slot
     return true
@@ -212,16 +212,16 @@ extension Desk {
     let slot = jobs.selected
     let list = jobs.transfers()
     guard !list.isEmpty else {
-      _ = alert("没有可复用的图片", "仅处理同批次、同尺寸、识别框和必留框能对齐的自动待复核图片。没有定位框、被拦截、与必留区冲突、已修正或暂存的文件会跳过。")
+      _ = alert(T("没有可复用的图片"), T("仅处理同批次、同尺寸、识别框和必留框能对齐的自动待复核图片。没有定位框、被拦截、与必留区冲突、已修正或暂存的文件会跳过。"))
       return
     }
     let shifted = list.filter(\.shifted).count
     let skipped = jobs.inputs.count - 1 - list.count
     let alert = NSAlert()
-    alert.messageText = "复用第 \(slot+1) 份新增的遮挡"
-    alert.informativeText = "\(list.count) 份位置相符，其中 \(shifted) 份需要平移。另有 \(skipped) 份不适用。\n只增加遮挡，不复制删除或公开操作。选中的副本将撤下，逐份核对后才能另存。请另行检查未选中的文件。"
-    alert.addButton(withTitle: "取消")
-    alert.addButton(withTitle: "暂存所选补遮")
+    alert.messageText = (AppLanguage.isEnglish ? "Apply new masks from item \(slot+1)" : "复用第 \(slot+1) 份新增的遮挡")
+    alert.informativeText = (AppLanguage.isEnglish ? "\(list.count) matches, \(shifted) need shifting. \(skipped) skipped.\nOnly masks are added. Removals and reveals are not copied. Selected drafts are held until reviewed. Check other files separately." : "\(list.count) 份位置相符，其中 \(shifted) 份需要平移。另有 \(skipped) 份不适用。\n只增加遮挡，不复制删除或公开操作。选中的副本将撤下，逐份核对后才能另存。请另行检查未选中的文件。")
+    alert.addButton(withTitle: T("取消"))
+    alert.addButton(withTitle: T("暂存所选补遮"))
     let area = NSScrollView(frame: NSRect(x:0,y:0,width:330,height:min(list.count,7)*30))
     area.hasVerticalScroller = true
     area.drawsBackground = false
@@ -229,8 +229,8 @@ extension Desk {
     var checks = [NSButton]()
     for (row, entry) in list.enumerated() {
       let count = entry.proposed.boxes.count - entry.firstNew
-      let mode = entry.shifted ? "平移，需勾选" : (entry.located ? "同位置" : "定位不足，需勾选")
-      let title = "第 \(entry.slot+1) 份    ·    补遮 \(count) 处    ·    " + mode
+      let mode = entry.shifted ? T("平移，需勾选") : (entry.located ? T("同位置") : T("定位不足，需勾选"))
+      let title = (AppLanguage.isEnglish ? "Item \(entry.slot+1)    ·    \(count) new masks    ·    " : "第 \(entry.slot+1) 份    ·    补遮 \(count) 处    ·    ") + mode
       let check = NSButton(checkboxWithTitle:title, target:nil, action:nil)
       check.state = entry.preselected ? .on : .off
       check.frame = NSRect(x:2,y:(list.count-row-1)*30,width:294,height:28)
@@ -243,11 +243,11 @@ extension Desk {
     guard present(alert, checks) == .alertSecondButtonReturn, agentMode, !busy else { return }
     let chosen = Set(list.indices.filter { checks[$0].state == .on }.map { list[$0].slot })
     guard jobs.stageTransfers(list, from: slot, choosing: chosen) else {
-      taskStatus(chosen.isEmpty ? "未选文件 · 未改动" : "任务已变 · 请重选", failure: true)
+      taskStatus(chosen.isEmpty ? T("未选文件 · 未改动") : T("任务已变 · 请重选"), failure: true)
       refresh()
       return
     }
-    taskStatus("已暂存 \(chosen.count) 份 · 点「继续修正」逐份核对")
+    taskStatus((AppLanguage.isEnglish ? "\(chosen.count) staged · Resume each edit to review" : "已暂存 \(chosen.count) 份 · 点「继续修正」逐份核对"))
     refresh()
   }
 
@@ -300,7 +300,7 @@ extension Desk {
         self.agentMode = false
         self.rules = brief.policy
         self.finish = brief.finish
-        self.install(source, "修正第 \(slot + 1) 份 · \(brief.request)")
+        self.install(source, (AppLanguage.isEnglish ? "Edit item \(slot + 1) · \(brief.displayRequest)" : "修正第 \(slot + 1) 份 · \(brief.request)"))
         self.plans = seed.staged ?? seed.original
         if seed.borrowedFrom != nil, self.plans != seed.original {
           self.past[0] = [seed.original[0]]
@@ -344,10 +344,10 @@ extension Desk {
     clearCanvas()
     jobs.selected = slot
     let earlier = jobs.receipt?.items[slot].edit?.olderCopy == true
-    taskStatus(stash ? "已暂存第 \(slot+1) 份 · 此项暂不导出"
-      : earlier ? "修正版已放回 · 请另存新批次，旧文件仍在" : "已放回第 \(slot+1) 份 · 尚未另存")
+    taskStatus(stash ? (AppLanguage.isEnglish ? "Staged item \(slot+1) · Export on hold" : "已暂存第 \(slot+1) 份 · 此项暂不导出")
+      : earlier ? T("修正版已放回 · 请另存新批次，旧文件仍在") : (AppLanguage.isEnglish ? "Returned item \(slot+1) · Not saved" : "已放回第 \(slot+1) 份 · 尚未另存"))
     if !earlier && !stash && jobs.canOfferTransfer {
-      taskStatus("第 \(slot+1) 份待另存 · 右上角「批量补遮」可查找同版图片")
+      taskStatus((AppLanguage.isEnglish ? "Item \(slot+1) ready · Apply Masks checks similar images" : "第 \(slot+1) 份待另存 · 右上角「批量补遮」可查找同版图片"))
     }
     refresh()
   }
@@ -362,14 +362,14 @@ extension Desk {
   }
   func requestManualApproval(copy: Bool) {
     guard canConfirm, let r = review, r.last, let context = repair else { return }
-    let reason = jobs.receipt?.items[context.slot].edit?.reason ?? ""
-    let previous = reason.isEmpty ? "" : "\n原拦截原因 · " + reason
+    let reason = T(jobs.receipt?.items[context.slot].edit?.reason ?? "")
+    let previous = reason.isEmpty ? "" : T("\n原拦截原因 · ") + reason
     let panel = NSAlert()
     panel.messageText = localizedPrompt("已逐页核对第 \(context.slot + 1) 份？", "Reviewed every page of copy \(context.slot+1)?")
-    panel.informativeText = context.brief.request + previous
-      + "\n请确认没有漏遮，必留内容完整可读。此项将标为人工核对，不再自动判定类别和必留文字。"
-      + (copy ? "复制会替换本机剪贴板。" : "返回任务后可另存。")
-    panel.addButton(withTitle: "取消")
+    panel.informativeText = context.brief.displayRequest + previous
+      + T("\n请确认没有漏遮，必留内容完整可读。此项将标为人工核对，不再自动判定类别和必留文字。")
+      + (copy ? T("复制会替换本机剪贴板。") : T("返回任务后可另存。"))
+    panel.addButton(withTitle: T("取消"))
     if AppLanguage.isEnglish {
       panel.informativeText = context.brief.displayRequest + "\n" + reason + "\nCheck all masks and required content. Your review replaces automatic category and field checks." + (copy ? " Copying replaces the clipboard." : " Save after returning to the task.")
     }
@@ -417,7 +417,7 @@ extension Desk {
           if let pb {
             do {
               try Self.writeLocalPNG(bytes, to: pb)
-              self.taskStatus("已复制第 \(context.slot+1) 份修正版 · 旧文件未更新")
+              self.taskStatus((AppLanguage.isEnglish ? "Copied edit \(context.slot+1) · Old file unchanged" : "已复制第 \(context.slot+1) 份修正版 · 旧文件未更新"))
             } catch { self.taskStatus("已放回，复制失败 · 请勿粘贴旧内容", failure: true) }
           }
         } catch {
@@ -445,7 +445,7 @@ extension Desk {
     }
     for hit in targets where !p.boxes.contains(hit.box) { p.boxes.append(hit.box) }
     guard p.boxes.count <= 512, p != plans[index] else {
-      _ = alert("无法直接补遮", "选区已存在或数量超限，请返回修改。")
+      _ = alert(T("无法直接补遮"), T("选区已存在或数量超限，请返回修改。"))
       return
     }
     let first = plans[index].boxes.count
@@ -617,10 +617,10 @@ extension Desk {
     let slot = repair?.slot
     let original = plans
     let alert = NSAlert()
-    alert.messageText = "这些内容也可以公开吗？"
-    alert.informativeText = "本批其他图曾公开相同位置的相同像素，含义可能不同。仅在本份移除勾选的遮挡，预览时仍需核对。"
-    alert.addButton(withTitle:"取消")
-    alert.addButton(withTitle:"移除所选遮挡")
+    alert.messageText = T("这些内容也可以公开吗？")
+    alert.informativeText = T("本批其他图曾公开相同位置的相同像素，含义可能不同。仅在本份移除勾选的遮挡，预览时仍需核对。")
+    alert.addButton(withTitle:T("取消"))
+    alert.addButton(withTitle:T("移除所选遮挡"))
     let view = NSView(frame:CGRect(x:0,y:0,width:460,height:choices.count*92))
     let image = raster.cgImage
     var checks = [NSButton]()
@@ -630,7 +630,7 @@ extension Desk {
       let check = NSButton(checkboxWithTitle:"",target:nil,action:nil)
       check.state = .off
       check.frame = CGRect(x:0,y:y+32,width:24,height:26)
-      check.setAccessibilityLabel("在当前图中公开第 \(i+1) 处")
+      check.setAccessibilityLabel((AppLanguage.isEnglish ? "Reveal area \(i+1) here" : "在当前图中公开第 \(i+1) 处"))
       let scale = min(1.5,430/box.rect.width,84/box.rect.height)
       let h = box.rect.height*scale
       let item = NSImageView(frame:CGRect(x:28,y:y+(92-h)/2,width:box.rect.width*scale,height:h))
@@ -652,7 +652,7 @@ extension Desk {
     board.redrawIndex = nil
     board.outlines = false
     modify(plan)
-    message = "已移除 \(remove.count) 处 · 请核对新公开内容"
+    message = (AppLanguage.isEnglish ? "\(remove.count) removed · Check new disclosures" : "已移除 \(remove.count) 处 · 请核对新公开内容")
     refresh()
   }
 
@@ -661,40 +661,40 @@ extension Desk {
     let half = (w - 8) / 2
     let has = board.selection != nil
     if !similarMasks.isEmpty && board.trim == nil && board.redrawIndex == nil && !board.outlines {
-      button(CGRect(x:a+w-108,y:y,width:108,height:32), "核对相同项", "", .outline) {
+      button(CGRect(x:a+w-108,y:y,width:108,height:32), T("核对相同项"), "", .outline) {
         $0.checkSimilar()
-      }.toolTip = "仅对照同批曾经公开的相同区域。默认不移除遮挡。"
+      }.toolTip = T("仅对照同批曾经公开的相同区域。默认不移除遮挡。")
     }
     let pinned = !p.keep.isEmpty
     button(CGRect(x: a, y: y + 43, width: pinned ? half : w, height: 38),
-      "对照原图", pinned ? "" : "eye", board.outlines ? .caution : .outline) { $0.toggleOutlines() }
-      .displayTitle = board.outlines ? "结束对照  V" : "对照原图  V"
+      T("对照原图"), pinned ? "" : "eye", board.outlines ? .caution : .outline) { $0.toggleOutlines() }
+      .displayTitle = board.outlines ? T("结束对照  V") : T("对照原图  V")
     if pinned {
       button(CGRect(x: a + half + 8, y: y + 43, width: half, height: 38),
-        "仅留必留区", "", .outline, p.onlyKept(board.pixels) != nil) { $0.showOnlyKept() }
-        .toolTip = "只公开必留框内的像素，包括同框文字。请检查夹带的隐私。⌘Z 撤销。"
+        T("仅留必留区"), "", .outline, p.onlyKept(board.pixels) != nil) { $0.showOnlyKept() }
+        .toolTip = T("只公开必留框内的像素，包括同框文字。请检查夹带的隐私。⌘Z 撤销。")
     }
-    button(CGRect(x: a, y: y + 103, width: half, height: 36), p.reveal ? "公开框" : "遮挡框", "",
+    button(CGRect(x: a, y: y + 103, width: half, height: 36), p.reveal ? T("公开框") : T("遮挡框"), "",
       board.marking ? .outline : .active) { if $0.board.marking { $0.toggleRepairMarks() } }
-    button(CGRect(x: a + half + 8, y: y + 103, width: half, height: 36), "必留框", "",
+    button(CGRect(x: a + half + 8, y: y + 103, width: half, height: 36), T("必留框"), "",
       board.marking ? .active : .outline) { if !$0.board.marking { $0.toggleRepairMarks() } }
     for step in [-1, 1] {
       let b = button(CGRect(x: step < 0 ? a : a + w - 40, y: y + 151, width: 40, height: 34),
-        step < 0 ? "上一框" : "下一框", step < 0 ? "chevron.left" : "chevron.right",
+        step < 0 ? T("上一框") : T("下一框"), step < 0 ? "chevron.left" : "chevron.right",
         .outline, !board.items.isEmpty) { $0.selectNext(step) }
       b.displayTitle = ""
-      b.toolTip = step < 0 ? "上一框  ⇧Tab" : "下一框  Tab"
+      b.toolTip = step < 0 ? T("上一框  ⇧Tab") : T("下一框  Tab")
     }
     let redraw = button(CGRect(x: a, y: y + 197, width: half, height: 38),
       "重画此框", "", .filled, has) { $0.redrawSelected() }
-    redraw.displayTitle = board.redrawIndex == nil ? "重画此框  R" : "取消重画"
-    redraw.toolTip = "选中后按 R，再拖动一次替换。按 Esc 取消。"
+    redraw.displayTitle = board.redrawIndex == nil ? T("重画此框  R") : T("取消重画")
+    redraw.toolTip = T("选中后按 R，再拖动一次替换。按 Esc 取消。")
     button(CGRect(x: a + half + 8, y: y + 197, width: half, height: 38),
       "删除此框", "trash", .outline, has) { d in
         if let i = d.board.selected { d.remove(i) }
-      }.toolTip = "删除选中框  Delete"
+      }.toolTip = T("删除选中框  Delete")
     if p.reveal {
-      button(CGRect(x: a, y: y + 245, width: w, height: 34), "定位公开框", "scope",
+      button(CGRect(x: a, y: y + 245, width: w, height: 34), T("定位公开框"), "scope",
         .outline, !p.boxes.isEmpty) { desk in
           if desk.board.marking { desk.togglePin() }
           desk.selectNext(1)
@@ -706,13 +706,13 @@ extension Desk {
       button(CGRect(x: left ? a : a + half + 8, y: y + 245, width: half, height: 34),
         left ? "保留左侧" : "保留右侧", "", board.trim == side ? .caution : .outline,
         has && !board.marking) { $0.chooseBoundary(side) }
-        .toolTip = "点选框内的分界，保留这侧，遮住另一侧。将同步裁短同一行的自动必留框。"
+        .toolTip = T("点选框内的分界，保留这侧，遮住另一侧。将同步裁短同一行的自动必留框。")
     }
     let n = edgeEdits.count
     if n > 0 {
-      button(CGRect(x: a, y: y + 285, width: half, height: 34), "避开邻行", "", .caution) {
+      button(CGRect(x: a, y: y + 285, width: half, height: 34), T("避开邻行"), "", .caution) {
         $0.adjustEdges()
-      }.displayTitle = "避开邻行 · \(n)"
+      }.displayTitle = (AppLanguage.isEnglish ? "Trim · \(n)" : "避开邻行 · \(n)")
     }
     let splitRow = n > 0 || (longView && !p.reveal)
     if n == 0 && longView && !p.reveal {
@@ -720,18 +720,18 @@ extension Desk {
     }
     let restore = button(CGRect(x: splitRow ? a + half + 8 : a, y: y + 285,
       width: splitRow ? half : w, height: 34),
-      "恢复本页识别框", "arrow.counterclockwise", .plain) { $0.restorePage() }
-    if splitRow { restore.displayTitle = "还原本页" }
-    restore.toolTip = "恢复这份任务最初的本页框，可撤销"
-    button(CGRect(x: a, y: height - 63, width: w, height: 42), "暂存并返回任务", "arrow.left", .outline) {
+      T("恢复本页识别框"), "arrow.counterclockwise", .plain) { $0.restorePage() }
+    if splitRow { restore.displayTitle = T("还原本页") }
+    restore.toolTip = T("恢复这份任务最初的本页框，可撤销")
+    button(CGRect(x: a, y: height - 63, width: w, height: 42), T("暂存并返回任务"), "arrow.left", .outline) {
       $0.returnToTask(stash: true)
     }.keyHint = "⌘W"
   }
 
   func drawRepair(_ p: Plan) {
     let a = layout.pad, w = layout.w, y = bar + 18
-    let title = board.trim != nil ? "点击两段之间" :
-      board.redrawIndex != nil ? "拖动重画此框" : board.outlines ? "正在显示原件" : p.reveal ? "只公开框内" : "修正选区"
+    let title = board.trim != nil ? T("点击两段之间") :
+      board.redrawIndex != nil ? T("拖动重画此框") : board.outlines ? T("正在显示原件") : p.reveal ? T("只公开框内") : T("修正选区")
     text(title, CGRect(x: a, y: y, width: w, height: 30), 19, .bold, board.outlines ? C.warn : C.ink)
     let n = board.selected.map { String($0 + 1) } ?? "–"
     text("\(n)  /  \(board.items.count)", CGRect(x: a + 42, y: y + 151, width: w - 84, height: 34),
@@ -739,42 +739,42 @@ extension Desk {
     let conflict = p.conflict(board.pixels) != nil
     let tip: String
     if let side = board.trim {
-      tip = (side == .left ? "左侧公开，右侧遮挡。" : "右侧公开，左侧遮挡。")
-        + "同步调整同行自动必留框。Esc 取消。"
+      tip = (side == .left ? T("左侧公开，右侧遮挡。") : T("右侧公开，左侧遮挡。"))
+        + T("同步调整同行自动必留框。Esc 取消。")
     } else if board.redrawIndex != nil {
       tip = canUseCloseText && !board.marking
-        ? "拖动重画。按住 ⌥ 拖动仅留 4 像素，查字边。Esc 取消。"
-        : "拖出新范围替换这一框。按 Esc 取消。"
+        ? T("拖动重画。按住 ⌥ 拖动仅留 4 像素，查字边。Esc 取消。")
+        : T("拖出新范围替换这一框。按 Esc 取消。")
     } else if !edgeEdits.isEmpty {
-      tip = "避开邻行会缩小遮挡余量。请逐处核对字边，必要时撤销。"
+      tip = T("避开邻行会缩小遮挡余量。请逐处核对字边，必要时撤销。")
     } else if conflict {
-      tip = "橙色框有冲突。同行可选保留左侧或右侧，也可分别重画。"
+      tip = T("橙色框有冲突。同行可选保留左侧或右侧，也可分别重画。")
     } else if board.marking {
-      tip = "必留框内应完整可见。只标出需要保留的内容。"
+      tip = T("必留框内应完整可见。只标出需要保留的内容。")
     } else if p.reveal {
-      tip = "新增框会公开内容。预览检查每个框内的隐私。⌘Z 撤销。"
+      tip = T("新增框会公开内容。预览检查每个框内的隐私。⌘Z 撤销。")
     } else if let context = repair, let from = jobs.receipt?.items[context.slot].edit?.borrowedFrom {
-      tip = "参考第 \(from) 份补遮，请逐框检查错位和漏遮。还原本页可取消全部修改。"
+      tip = (AppLanguage.isEnglish ? "Masks from item \(from). Check alignment and gaps. Reset Page discards edits." : "参考第 \(from) 份补遮，请逐框检查错位和漏遮。还原本页可取消全部修改。")
     } else if !longView && !smallRows.isEmpty {
-      tip = board.smallHint == nil ? "有字段未确认。按 J / K 定位，检查标签、值和整张图。"
-        : "蓝框只定位，不代表已遮住。检查字段和相邻文字，必要时补框。"
+      tip = board.smallHint == nil ? T("有字段未确认。按 J / K 定位，检查标签、值和整张图。")
+        : T("蓝框只定位，不代表已遮住。检查字段和相邻文字，必要时补框。")
     } else if board.smallHint != nil, let step = repair?.hinted, step.page == index,
       let order = repair?.orders[index], step.row >= order.firstCount {
-      tip = "正在补查原遮挡框下方的文字，可能是正文。蓝框只定位，未打码。"
+      tip = T("正在补查原遮挡框下方的文字，可能是正文。蓝框只定位，未打码。")
     } else if board.smallHint != nil {
       tip = canUseCloseText
-        ? "蓝框未打码。拖框补遮，紧贴正文时按住 ⌥ 拖动，仅留 4 像素。"
-        : "蓝框只定位小字，未打码。需要遮挡请拖框。"
+        ? T("蓝框未打码。拖框补遮，紧贴正文时按住 ⌥ 拖动，仅留 4 像素。")
+        : T("蓝框只定位小字，未打码。需要遮挡请拖框。")
     } else if !smallRows.isEmpty {
-      tip = "查小字时按 J 下一处、K 上一处。蓝框未打码，仍要逐屏检查。"
+      tip = T("查小字时按 J 下一处、K 上一处。蓝框未打码，仍要逐屏检查。")
     } else if canUseCloseText {
-      tip = "头像用同列补遮。昵称紧贴正文时按住 ⌥ 拖框，仅留 4 像素。"
+      tip = T("头像用同列补遮。昵称紧贴正文时按住 ⌥ 拖框，仅留 4 像素。")
     } else if longView {
-      tip = "漏遮可拖框。头像等重复图案可试同列补遮。Tab 切框，R 重画。"
+      tip = T("漏遮可拖框。头像等重复图案可试同列补遮。Tab 切框，R 重画。")
     } else {
       tip = p.boxes.isEmpty
-        ? "本页没有遮挡。请拖出遮挡框，核对本页和后续页。"
-        : "漏遮直接拖框，重叠处按住 Shift 拖。误遮选框后按 R 重画。"
+        ? T("本页没有遮挡。请拖出遮挡框，核对本页和后续页。")
+        : T("漏遮直接拖框，重叠处按住 Shift 拖。误遮选框后按 R 重画。")
     }
     let h = min(152, height - 76 - y - 329)
     plate(CGRect(x: a, y: y + 329, width: w, height: h),
@@ -782,11 +782,11 @@ extension Desk {
     text(tip, CGRect(x: a + 12, y: y + 335, width: w - 24, height: 56),
       13, .medium, conflict ? C.warn : C.ink, .left, true)
     if let context = repair {
-      let what = context.brief.request
-      var reason = jobs.receipt?.items[context.slot].edit?.reason ?? ""
+      let what = context.brief.displayRequest
+      var reason = T(jobs.receipt?.items[context.slot].edit?.reason ?? "")
       if !reason.isEmpty {
-        reason = "原拦截原因 · " + reason
-        if plans.count > 1 { reason += " · 后续页可能未扫描" }
+        reason = T("原拦截原因 · ") + reason
+        if plans.count > 1 { reason += T(" · 后续页可能未扫描") }
       }
       let textHeight = max(25, h - 66)
       text(what + (reason.isEmpty ? "" : "\n" + reason),

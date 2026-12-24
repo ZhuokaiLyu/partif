@@ -6,13 +6,13 @@ extension Desk {
     var p = plans[index]
     if board.marking {
       guard p.keep.count < 32 else {
-        _ = alert("本页必留区已满", "最多可标记 32 处。")
+        _ = alert(T("本页必留区已满"), T("最多可标记 32 处。"))
         return
       }
       p.keep.append(box)
     } else {
       guard p.boxes.count < 512 else {
-        _ = alert("本页选区已满", "最多可添加 512 个选区。")
+        _ = alert(T("本页选区已满"), T("最多可添加 512 个选区。"))
         return
       }
       p.boxes.append(box)
@@ -165,7 +165,7 @@ extension Desk {
     board.zoom = factor == 0 ? 1 : max(1, min(zoomLimit, board.zoom * factor))
     board.fit(scroll.contentSize)
     for b in subviews.compactMap({ $0 as? Action }) {
-      if b.title == "缩放比例" {
+      if b.title == T("缩放比例") {
         b.displayTitle = "\(board.percentage)%"
         b.needsDisplay = true
       }
@@ -256,7 +256,7 @@ extension Desk {
     }
     centerCanvas(CGPoint(x: r.midX, y: r.midY))
     if !residue.isEmpty { refresh() }
-    message = (residue.isEmpty ? "新增公开 " : "复扫疑点 ") + "\(n+1) / \(targets.count)"
+    message = (residue.isEmpty ? T("新增公开 ") : T("复扫疑点 ")) + "\(n+1) / \(targets.count)"
     needsDisplay = true
   }
 }

@@ -2,9 +2,9 @@
 
 Partif hides private information in screenshots, PDFs, long images, batches, and text **on your Mac**. It can keep fields the recipient needs—for example, an error code—while covering email addresses and file paths. No document content is sent to Partif or to an online model.
 
-**[Download Partif for Mac · RC18](https://github.com/ZhuokaiLyu/partif/releases/download/v5.1.0-rc.18/Partif-5.1.0-rc.18-arm64.dmg)** · [All downloads and checksums](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.18)
+**[Download Partif for Mac · RC19](https://github.com/ZhuokaiLyu/partif/releases/download/v5.1.0-rc.19/Partif-5.1.0-rc.19-arm64.dmg)** · [All downloads and checksums](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.19)
 
-Apple silicon · macOS 14+ target · ad hoc signed, without Apple notarization. Read the first-open instructions below. The main interface supports English and Simplified Chinese. Some advanced dialogs, examples, diagnostic messages and reference material remain in Chinese.
+Apple silicon · macOS 14+ target · ad hoc signed, without Apple notarization. Read the first-open instructions below. Switch between English and Simplified Chinese in the partif menu. The choice applies to editing, review, feedback and built-in samples. Reopen a sample to render new pixels. File contents, custom instructions and saved outputs stay unchanged.
 
 [中文说明](README.zh-CN.md) · [English installation guide](docs/Install.en.md) · [CLI](docs/CLI.md) · [Local MCP server](docs/Background.md) · [Test plan](docs/Tests.md) · [Security boundaries](SECURITY.md)
 
