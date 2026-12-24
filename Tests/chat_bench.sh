@@ -6,7 +6,7 @@ mkdir "$dest"
 driver=Tests/ChatBench.swift
 if [[ "${2:-}" == --review ]]; then driver=Tests/ReviewBench.swift; fi
 swiftc -whole-module-optimization -O -swift-version 5 -module-cache-path "$dest/modules" \
-  Pixel.swift Finish.swift Check.swift Output.swift Detect.swift Batch.swift Task.swift \
+  Localization.swift Pixel.swift Finish.swift Check.swift Output.swift Detect.swift Batch.swift Task.swift \
   Preferences.swift Feedback.swift TaskDesk.swift TaskView.swift Handoff.swift Repair.swift Patterns.swift Style.swift Artwork.swift \
   Gestures.swift Workspace.swift Desk.swift Tools.swift "$driver" -o "$dest/bench"
 if [[ "${2:-}" == --review ]]; then

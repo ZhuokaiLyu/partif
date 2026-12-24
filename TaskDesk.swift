@@ -89,7 +89,7 @@ final class TaskSession {
   var raw: Brief? { try? Brief.resolve(field.stringValue, previous: previous) }
   var decision: Decision? {
     guard let b = raw, let profile else { return nil }
-    let t = field.stringValue
+    let t = (try? Brief.canonical(field.stringValue)) ?? field.stringValue
     let revision = ["换成", "改成", "再遮住"].contains(where: Policy.normalized(t).hasPrefix)
     return try? profile.resolve(
       t, base: b, scene: demo && b.targets == [.name, .phone] ? .travel : UseCase.inferred(b, files: inputs, keep: b.keep),
@@ -118,7 +118,7 @@ final class TaskSession {
   func release() {
     for u in access { u.stopAccessingSecurityScopedResource() }
     if let b = parsed, previous != nil || profile != nil {
-      field.stringValue = profile == nil ? b.command : b.request
+      field.stringValue = profile == nil ? b.displayCommand : b.displayRequest
     }
     bindDestination(nil)
     previous = nil
@@ -157,6 +157,16 @@ extension Desk: NSTextFieldDelegate {
     refresh()
   }
   func taskHelp() {
+    if AppLanguage.isEnglish {
+      _ = alert("Instructions", """
+      Press ⌘L, type “Hide email addresses and file paths, keep error codes.” and press Return. Use categories only, never personal details. Try “Also hide phone numbers.” or “Change to pine green tape.” after a run.
+
+      Choose names, addresses, phone numbers, email addresses, faces, QR codes, long numbers, accounts, file paths, IPv4 or standard private data. Names and addresses need labels. Text is usually masked by row. A missing category, required field or unmatched page can block the copy.
+
+      Stop screen sharing before opening an original or preview. Review every page, including mask edges. ⌘S saves a draft. Later edits never recall a saved file or clipboard copy.
+      """)
+      return
+    }
     _ = alert(
       "用一句指令打码",
       "按 ⌘L，输入「用海蓝雾墨遮住姓名和电话」，再按回车。请只写类别，不要输入真实号码或姓名。同批次可继续输入「换成朱红胶带」或「再遮住邮箱」。⌘S 另存通过检查的待复核副本。\n\n可选姓名、引用昵称、地址、电话、邮箱、人脸、二维码、长号码、账号、路径、IPv4，或用「常规隐私」综合扫描。姓名与地址依赖标签，文字通常按整行遮挡。指定的每类都要匹配，且每页有匹配才会生成副本。颜色支持六位色值，如 #8039AE。\n\n例如「遮住邮箱和路径，保留错误码」。必留项只写标签，找不到时不会出图。任务页隐藏原图和文件名。外部助手可能看见屏幕或直接读取原件。请退出屏幕协作后在本机打开副本复核。\n\n修正本份会显示原件并暂停本份导出。拖框补遮，按 R 重画，V 对照原图。长图按 Page Down 逐屏查看，选中重复头像可试同列补遮。暂存仅限本次任务。人工核对后可放回批次，旧文件不会撤回。"
@@ -176,14 +186,14 @@ extension Desk: NSTextFieldDelegate {
     if let label = subviews.first(where: { $0.identifier?.rawValue == "partif.status" })
       as? NSTextField
     {
-      label.stringValue = text
+      label.stringValue = T(text)
       label.textColor = failure ? .systemRed : .labelColor
     }
   }
   func taskChanged() {
     guard !busy, agentMode else { return }
     if jobs.hasCorrections, let receipt = jobs.receipt {
-      jobs.field.stringValue = receipt.brief.command
+      jobs.field.stringValue = receipt.brief.displayCommand
       return
     }
     jobs.invalidate()
@@ -202,7 +212,7 @@ extension Desk: NSTextFieldDelegate {
       jobs.release()
       jobs.inputs = [.memory(sample)]
       jobs.demo = true
-      jobs.field.stringValue = support ? Brief.supportExample :
+      jobs.field.stringValue = support ? jobs.defaultCommand : AppLanguage.isEnglish ? (jobs.profile == nil ? "Use ocean blue frosted ink to hide names and phone numbers." : "Hide names and phone numbers.") :
         (jobs.profile == nil ? Brief.example : "遮住姓名和电话")
       taskStatus(support ? "已载入虚构报错图 · 按回车执行" : "已载入虚构预订单 · 按回车执行")
       refresh()
@@ -217,8 +227,8 @@ extension Desk: NSTextFieldDelegate {
         jobs.release()
         jobs.inputs = examples
         jobs.demo = true
-        jobs.field.stringValue = "遮住邮箱"
-        taskStatus("3 份虚构账单 · 回车执行后，练习补遮内部代号")
+        jobs.field.stringValue = AppLanguage.isEnglish ? "Hide email addresses." : "遮住邮箱"
+        taskStatus(localizedPrompt("3 份虚构账单 · 回车执行后，练习补遮内部代号", "3 sample invoices · Press Return, then mask the internal ID."))
         refresh()
         focusTask()
       } else {
@@ -237,8 +247,8 @@ extension Desk: NSTextFieldDelegate {
     let p = NSOpenPanel()
     p.canChooseDirectories = true
     p.allowsMultipleSelection = true
-    p.message = "可多选。文件夹仅读取第一层支持的文件。系统窗口可能显示文件名和缩略图。"
-    p.prompt = "加入任务"
+    p.message = localizedPrompt("可多选。文件夹仅读取第一层支持的文件。系统窗口可能显示文件名和缩略图。", "Select files or a folder. Only the top level is read. File names and thumbnails may be visible.")
+    p.prompt = localizedPrompt("加入任务", "Add to Task")
     if p.runModal() == .OK { stage(p.urls) }
   }
   func stage(_ urls: [URL]) {
@@ -274,7 +284,7 @@ extension Desk: NSTextFieldDelegate {
         }
       }
       guard !jobs.inputs.isEmpty else { throw Issue("未找到可处理的文件。") }
-      taskStatus("已选 \(jobs.inputs.count) 份文件 · 按回车执行")
+      taskStatus(localizedPrompt("已选 \(jobs.inputs.count) 份文件 · 按回车执行", "\(jobs.inputs.count) selected · Press Return"))
     } catch {
       jobs.release()
       taskStatus((error as? Issue)?.errorDescription ?? "读取失败，请重新选择文件。", failure: true)
@@ -301,17 +311,20 @@ extension Desk: NSTextFieldDelegate {
       let original = jobs.receipt?.brief else { return }
     let revision = jobs.revision
     let alert = NSAlert()
-    alert.messageText = "每张图都应该有这些内容吗？"
+    alert.messageText = localizedPrompt("每张图都应该有这些内容吗？", "Should each image contain every category?")
     alert.informativeText = """
       原指令要求每张图都找到\(original.targets.map(\.rawValue).joined(separator: "、"))。没有找到可能是漏识别。若每张都应该有，请返回逐张修正。
 
       如果这些内容分布在不同图里，可以改为「遮住常规隐私」重新处理整批。不再要求每张都找到原来的每一类，也可能多遮其他内容。请逐张核对。不会自动保存。
       """
     alert.addButton(withTitle: "返回")
-    alert.addButton(withTitle: "改用常规隐私并重试")
+    alert.addButton(withTitle: localizedPrompt("改用常规隐私并重试", "Retry with standard privacy"))
+    if AppLanguage.isEnglish {
+      alert.informativeText = "Each file must match \(original.scopeEnglish). If detection missed details, go back and edit the files. If categories vary across files, retrying will replace the original category requirements with standard privacy rules. Check for missed and extra masks. Nothing is saved automatically."
+    }
     guard present(alert) == .alertSecondButtonReturn, agentMode, !busy, jobs.revision == revision,
       jobs.mixedAlternative?.command == alternative.command else { return }
-    jobs.field.stringValue = alternative.command
+    jobs.field.stringValue = alternative.displayCommand
     executeTask()
   }
   @objc func executeTask() {
@@ -335,9 +348,9 @@ extension Desk: NSTextFieldDelegate {
     window?.makeFirstResponder(self)
     if jobs.previous != nil
       && (jobs.profile == nil
-        || ["换成", "改成", "再遮住"].contains(where: Policy.normalized(jobs.field.stringValue).hasPrefix))
+        || Brief.isRevision(jobs.field.stringValue))
     {
-      jobs.field.stringValue = brief.command
+      jobs.field.stringValue = brief.displayCommand
     }
     // A later style-only revision must retain all requested categories
     // even if this run is cancelled or blocked for a missing target.
@@ -349,7 +362,7 @@ extension Desk: NSTextFieldDelegate {
         try Workset.prepare(inputs, brief: brief, stop: flag, editable: true) { n, page in
           DispatchQueue.main.async {
             if self.task === flag && !flag.cancelled {
-              self.taskStatus("正在处理 \(n) / \(inputs.count)" + (page > 0 ? "  ·  第 \(page) 页" : ""))
+              self.taskStatus(localizedPrompt("正在处理 \(n) / \(inputs.count)", "Processing \(n) / \(inputs.count)") + (page > 0 ? localizedPrompt("  ·  第 \(page) 页", "  ·  Page \(page)") : ""))
             }
           }
         }
@@ -365,7 +378,7 @@ extension Desk: NSTextFieldDelegate {
           self.jobs.receipt = work
           self.jobs.selected = work.items.firstIndex(where: { $0.bytes == nil }) ?? 0
           let practice = self.jobs.demo && work.items.count == 3 && work.blocks == 0
-          let prompt = brief.targets.contains(.path) ? "点「整组核对」→「三图报障」，检查版本、时间和错误码" : "点「修正本份」补遮内部代号，核对后试「批量补遮」"
+          let prompt = brief.targets.contains(.path) ? localizedPrompt("点「整组核对」→「三图报障」，检查版本、时间和错误码", "Review Set → Support Trio to check version, time and error.") : localizedPrompt("点「修正本份」补遮内部代号，核对后试「批量补遮」", "Edit This Copy to mask internal IDs, then apply to the batch.")
           self.taskStatus(practice ? prompt : work.summary,
             failure: work.blocks > 0)
         } else {
@@ -381,22 +394,22 @@ extension Desk: NSTextFieldDelegate {
     panel.canChooseFiles = false
     panel.canChooseDirectories = true
     panel.canCreateDirectories = true
-    panel.prompt = "预选位置"
-    panel.message = "仅用于当前任务。此刻不写入文件，另存时新建独立子文件夹。建议选择本机未同步的目录。"
+    panel.prompt = T("预选位置")
+    panel.message = AppLanguage.isEnglish ? "For this task only. Saving creates a new subfolder. Choose a local folder that does not sync." : "仅用于当前任务。此刻不写入文件，另存时新建独立子文件夹。建议选择本机未同步的目录。"
     guard panel.runModal() == .OK, let url = panel.url else { return }
     jobs.bindDestination(url)
     refresh()
   }
-  func chooseTaskOutput(present: (NSAlert) -> NSApplication.ModalResponse = { $0.runModal() }) {
+  func chooseTaskOutput(present: (NSAlert) -> NSApplication.ModalResponse = { $0.partifRunModal() }) {
     guard !busy, agentMode, let work = jobs.receipt, !work.ready.isEmpty, !jobs.attempted else {
       return
     }
     if let issue = jobs.groupWarning {
       let alert = NSAlert()
-      alert.messageText = "整组检查有疑点，只能另存草稿"
-      alert.informativeText = issue + "。草稿仍可能泄露隐私或缺少必要内容，请勿直接分享。"
+      alert.messageText = localizedPrompt("整组检查有疑点，只能另存草稿", "Group review flagged an issue. Drafts only.")
+      alert.informativeText = issue + localizedPrompt("。草稿仍可能泄露隐私或缺少必要内容，请勿直接分享。", ". Drafts may reveal private details or omit required information. Do not share them yet.")
       alert.addButton(withTitle:"取消")
-      alert.addButton(withTitle:"只存待复核草稿")
+      alert.addButton(withTitle:localizedPrompt("只存待复核草稿", "Save Drafts Only"))
       let revision = jobs.revision
       guard present(alert) == .alertSecondButtonReturn, jobs.revision == revision else { return }
     }
@@ -406,11 +419,11 @@ extension Desk: NSTextFieldDelegate {
     if (checked > 0 && remaining > 0) || work.blocks > 0 {
       let alert = NSAlert()
       let split = checked > 0 && remaining > 0
-      alert.messageText = split ? "这批还有未人工核对的副本" : "本次只能另存部分文件"
-      alert.informativeText = "人工核对 \(checked) 份，自动待复核 \(remaining) 份，另有 \(work.blocks) 份未生成或正在修正。\n自动副本可能漏遮，未必包含你的补遮。请先核对再分享。另存后要继续修正才可重新另存。"
+      alert.messageText = split ? localizedPrompt("这批还有未人工核对的副本", "Some copies still need manual review") : localizedPrompt("本次只能另存部分文件", "Some files cannot be saved")
+      alert.informativeText = localizedPrompt("人工核对 \(checked) 份，自动待复核 \(remaining) 份，另有 \(work.blocks) 份未生成或正在修正。\n自动副本可能漏遮，未必包含你的补遮。请先核对再分享。另存后要继续修正才可重新另存。", "Reviewed \(checked), automatic drafts \(remaining), unavailable \(work.blocks). Drafts may miss private details or edits. Check each copy before sharing. Further changes are needed to save again.")
       alert.addButton(withTitle:"取消")
-      if split { alert.addButton(withTitle:"仅存人工核对的 \(checked) 份") }
-      alert.addButton(withTitle: "另存可用的 \(work.ready.count) 份")
+      if split { alert.addButton(withTitle:localizedPrompt("仅存人工核对的 \(checked) 份", "Save \(checked) Reviewed")) }
+      alert.addButton(withTitle: localizedPrompt("另存可用的 \(work.ready.count) 份", "Save \(work.ready.count) Available"))
       let choice = present(alert)
       guard choice == .alertSecondButtonReturn || (split && choice == .alertThirdButtonReturn) else { return }
       manualOnly = split && choice == .alertSecondButtonReturn
@@ -424,9 +437,9 @@ extension Desk: NSTextFieldDelegate {
     p.canChooseFiles = false
     p.canChooseDirectories = true
     p.canCreateDirectories = true
-    p.prompt = "另存待复核副本"
+    p.prompt = localizedPrompt("另存待复核副本", "Save for Review")
     let total = manualOnly ? checked : work.ready.count
-    p.message = "另存 \(total) 份，其中 \(checked) 份人工核对。跳过 \(work.items.count-total) 份。请选未同步的本地目录，新建子文件夹，不覆盖原件。"
+    p.message = localizedPrompt("另存 \(total) 份，其中 \(checked) 份人工核对。跳过 \(work.items.count-total) 份。请选未同步的本地目录，新建子文件夹，不覆盖原件。", "Saving \(total), including \(checked) reviewed. Skipping \(work.items.count-total). Choose an unsynced folder. Copies go in a new subfolder. Originals stay unchanged.")
     guard p.runModal() == .OK, let parent = p.url else { return }
     let scoped = parent.startAccessingSecurityScopedResource()
     let sub = "partif-待复核-" + UUID().uuidString.prefix(8)
@@ -463,10 +476,10 @@ extension Desk: NSTextFieldDelegate {
             ? "" : " · " + folder
           self.taskStatus(
             problem
-              ? "\(ids.count) / \(work.ready.count) 份回读一致，其余请勿分享"
-              : (manualOnly ? "仅人工核对项 · " : "") + "\(ids.count) 份回读一致" + suffix, failure: problem)
+              ? localizedPrompt("\(ids.count) / \(work.ready.count) 份回读一致，其余请勿分享", "\(ids.count) of \(work.ready.count) verified. Do not share the others.")
+              : (manualOnly ? localizedPrompt("仅人工核对项 · ", "Manually reviewed only · ") : "") + localizedPrompt("\(ids.count) 份回读一致", "\(ids.count) saved and verified") + suffix, failure: problem)
         } else {
-          self.taskStatus("无法新建文件夹，请换一个位置。", failure: true)
+          self.taskStatus(localizedPrompt("无法新建文件夹，请换一个位置。", "Cannot create a folder. Choose another location."), failure: true)
         }
         self.refresh()
       }
@@ -475,7 +488,7 @@ extension Desk: NSTextFieldDelegate {
   func setTaskBrief(_ brief: Brief) {
     guard !busy else { return }
     window?.makeFirstResponder(self)
-    jobs.field.stringValue = brief.command
+    jobs.field.stringValue = brief.displayCommand
     taskChanged()
   }
   @objc func changeTexture(_ sender: NSPopUpButton) {
@@ -492,7 +505,7 @@ extension Desk: NSTextFieldDelegate {
     guard !busy, var b = jobs.parsed, Self.keepOptions.indices.contains(n) else { return }
     b.keep = Self.keepOptions[n]
     if jobs.profile != nil && !Brief.styleSyntax(jobs.field.stringValue).contains("用") {
-      jobs.field.stringValue = b.request
+      jobs.field.stringValue = b.displayRequest
       taskChanged()
     } else {
       setTaskBrief(b)
@@ -539,7 +552,7 @@ extension Desk: NSTextFieldDelegate {
       i == jobs.selected, currentCopy == bytes, let image = NSImage(data: bytes)
     else { return }
     let panel = NSAlert()
-    panel.messageText = "人工核对第 \(i + 1) 份副本"
+    panel.messageText = AppLanguage.isEnglish ? "Review copy \(i + 1)" : "人工核对第 \(i + 1) 份副本"
     panel.informativeText = "请滚动检查整张图，可用触控板放大。确认私密内容已遮住，所需信息仍可读。剪贴板管理器可能保留副本。"
     panel.accessoryView = Self.previewPane(image)
     if image.size.height >= 2400 && image.size.height >= 2 * image.size.width {
@@ -548,14 +561,14 @@ extension Desk: NSTextFieldDelegate {
     panel.addButton(withTitle: "返回")
     panel.addButton(withTitle: "已核对，复制图片")
     panel.addButton(withTitle: "修正本份")
-    let answer = panel.runModal()
+    let answer = panel.partifRunModal()
     guard i == jobs.selected, currentCopy == bytes else { return }
     if answer == .alertThirdButtonReturn { requestRepair(); return }
     guard answer == .alertSecondButtonReturn else { return }
     do {
       try Self.writeLocalPNG(bytes, to: .general)
-      taskStatus("已复制第 \(i + 1) 份处理图 · 仅本机剪贴板")
-    } catch { taskStatus("复制失败，请勿直接粘贴旧内容", failure: true) }
+      taskStatus(localizedPrompt("已复制第 \(i + 1) 份处理图 · 仅本机剪贴板", "Copy \(i+1) on local clipboard"))
+    } catch { taskStatus(localizedPrompt("复制失败，请勿直接粘贴旧内容", "Copy failed. Do not paste old clipboard contents."), failure: true) }
   }
 
   static let commonScopes: [[Kind]] = [
@@ -568,7 +581,7 @@ extension Desk: NSTextFieldDelegate {
     guard let current = jobs.parsed else { return }
     let b = Brief(targets: Self.commonScopes[n], finish: current.finish, keep: current.keep)
     if jobs.profile != nil {
-      jobs.field.stringValue = b.request
+      jobs.field.stringValue = b.displayRequest
       taskChanged()
     } else {
       setTaskBrief(b)
@@ -623,11 +636,14 @@ extension Desk {
       body.addSubview(m)
       return m
     }
-    let mode = menu(y: height - 33, name: "选款权限", items: options.map(\.title))
-    mode.selectItem(withTitle: current.mode.title)
-    let style = menu(y: height - 73, name: "常用款", items: list.map(\.caption))
+    let mode = menu(y: height - 33, name: localizedPrompt("选款权限", "Mode"), items: options.map(\.title))
+    mode.selectItem(at: options.firstIndex(of:current.mode) ?? 0)
+    if AppLanguage.isEnglish {
+      for (item,value) in zip(mode.itemArray,["Favorite only","Suggest only","Auto within allowed styles"]) { item.title = value }
+    }
+    let style = menu(y: height - 73, name: localizedPrompt("常用款", "Favorite"), items: list.map(\.caption))
     style.selectItem(withTitle: current.favorite)
-    let label = NSTextField(labelWithString: "常用款已勾选并锁定，其余勾选项为备选款")
+    let label = NSTextField(labelWithString: localizedPrompt("常用款已勾选并锁定，其余勾选项为备选款", "Your favorite stays selected. Check allowed alternatives."))
     label.frame = NSRect(x: 0, y: height - 110, width: 405, height: 21)
     label.textColor = .secondaryLabelColor
     body.addSubview(label)
@@ -670,13 +686,13 @@ extension Desk {
       jobs.profile
       ?? StyleProfile(mode: .fixed, favorite: jobs.parsed?.finish.caption ?? "素笺", allowed: [])
     let panel = NSAlert()
-    panel.messageText = "样式偏好"
-    panel.informativeText = "只建议时仍用常用款。允许自动选择时，才会在勾选范围内换款。外观不影响识别范围或保存权限。导出只生成配置文件，不会连接助手。"
+    panel.messageText = localizedPrompt("样式偏好", "Styles")
+    panel.informativeText = localizedPrompt("只建议时仍用常用款。允许自动选择时，才会在勾选范围内换款。外观不影响识别范围或保存权限。导出只生成配置文件，不会连接助手。", "Suggest keeps your favorite. Auto chooses only allowed styles. Styles do not change detection or saving permissions. Export creates a settings file without connecting to an assistant.")
     let (body, selection) = policyForm(current)
     panel.accessoryView = body
-    for title in ["应用到任务页", "取消", "导出给 AI…", "恢复自由指定"] { panel.addButton(withTitle: title) }
+    for title in [localizedPrompt("应用到任务页", "Apply"), "取消", localizedPrompt("导出给 AI…", "Export Profile…"), localizedPrompt("恢复自由指定", "Reset to Manual")] { panel.addButton(withTitle: title) }
     let action =
-      panel.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
+      panel.partifRunModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
     guard [0, 2, 3].contains(action) else { return }
     let profile = selection()
     guard let blob = try? JSONEncoder().encode(profile), (try? StyleProfile.decode(blob)) != nil
@@ -704,4 +720,9 @@ extension Desk {
     if let scope { jobs.field.stringValue = scope }
     taskChanged()
   }
+}
+
+extension Brief {
+  var displayCommand: String { AppLanguage.isEnglish ? commandEnglish : command }
+  var displayRequest: String { AppLanguage.isEnglish ? Brief(targets:targets,finish:.solid,keep:keep).commandEnglish : request }
 }

@@ -444,6 +444,13 @@ extension Desk {
     let guided = choice.addButton(withTitle: "三图报障")
     guided.isEnabled = work.items.count == 3
     choice.addButton(withTitle: "逐张目检")
+    if AppLanguage.isEnglish {
+      choice.messageText = "Screen sharing off? Review \(work.items.count) images"
+      choice.informativeText = "All copies will be visible. Check context, order and masks. General checks flag some private data and ticket conflicts. Support Trio requires version, time and error code in order. Visual review checks only duplicates and one optional excluded term. OCR may miss matches. Do not enter passwords."
+      excluded.placeholderString = "Optional term to exclude"
+      arrange.title = "Reorder first"
+      for (button, title) in zip(choice.buttons, ["Cancel","General","Support Trio","Visual Review"]) { button.title = title }
+    }
     let action = present(choice)
     let term = Policy.normalized(excluded.stringValue)
     let invalid = term.count > 80 || (!excluded.stringValue.isEmpty && term.isEmpty)
@@ -574,6 +581,19 @@ extension Desk {
         panel.addButton(withTitle: "去修正").isEnabled = jobs.canRepair
         if i > 0 { panel.addButton(withTitle: "上一张") }
       }
+      if AppLanguage.isEnglish {
+        if group.finished {
+          panel.messageText = "Save these \(n) images together?"
+          panel.informativeText = "Verify the client, context, order, count, private data and required fields. Only the reviewed PNG copies will be saved. Nothing is sent automatically. If saving one long image, scroll through the entire preview first."
+          for (button,title) in zip(panel.buttons,["Exit","Save Separate Copies…","Back to Review","Save Long Image…"]) { button.title = title }
+        } else {
+          let i = group.cursor
+          let prompt = group.mode == .support ? ["Version","Time","Error code"][i] : "Check context and masks"
+          panel.messageText = "\(i+1) / \(n) · " + prompt
+          panel.informativeText = "Zoom and scroll through the whole copy. Links can expose credentials or be masked entirely. Editing or exiting requires a fresh review."
+          for (button,title) in zip(panel.buttons,["Exit",i+1 == n ? "Reviewed · Summary" : "Reviewed · Next","Edit","Previous"]) { button.title = title }
+        }
+      }
       let answer = present(panel)
       guard matchesHandoff(revision) else { return }
       if answer == .alertSecondButtonReturn {
@@ -609,9 +629,10 @@ extension Desk {
     panel.canChooseFiles = false
     panel.canChooseDirectories = true
     panel.canCreateDirectories = true
-    panel.prompt = "另存整组"
+    panel.prompt = localizedPrompt("另存整组","Save Set")
     panel.message =
       joined ? "只保存预览中的一张长图。请选择未同步的本机位置。" : "请选择未同步的本机位置。新建独立文件夹，另存 \(group.images.count) 张人工核对的副本。"
+    if AppLanguage.isEnglish { panel.message = joined ? "Choose an unsynced local folder for one long image." : "Choose an unsynced local folder for the reviewed copies." }
     guard panel.runModal() == .OK, let parent = panel.url else {
       taskStatus("已取消整组另存")
       return

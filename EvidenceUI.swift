@@ -90,7 +90,7 @@ final class EvidenceView: NSView {
       v.frame = CGRect(x:x,y:y,width:w,height:h); addSubview(v)
     }
     func menu(_ v:NSPopUpButton,_ name:String,_ items:[String],_ x:Int,_ y:Int,_ w:Int,_ action:Selector) {
-      v.frame = CGRect(x:x,y:y,width:w,height:32); v.addItems(withTitles:items)
+      v.frame = CGRect(x:x,y:y,width:w,height:32); v.addItems(withTitles:items.map(T))
       v.setAccessibilityLabel(name); v.target = self; v.action = action; v.controlSize = .large; addSubview(v)
     }
     label(title,"仅公开所选",24,24,260,36,26,.bold)
@@ -181,7 +181,13 @@ final class EvidenceView: NSView {
     if editing && n == 0 { info = "还没有选区。拖框或点示例选取按钮，然后预览。 / Select, then preview." }
     if !editing && !ready { info = session.choice.layout == .ink ? "墨迹保留位置和原尺寸，可能暴露布局。" : "请放大检查边缘、文字与图标，确认后才可保存。" }
     if ready { info = "另存或复制后可预览交割清单。剪贴板可能被其他软件留存。" }
-    status.stringValue = msg.isEmpty ? info : msg
+    if AppLanguage.isEnglish {
+      shortcut.title = T(shortcut.title)
+      title.stringValue = T(title.stringValue)
+      hint.stringValue = editing ? "Everything starts hidden. Select up to four public regions." : "Everything in a box stays visible. Check every edge."
+      header.stringValue = editing ? (loaded ? "Source PNG · \(n) selected" : "Choose one PNG") : "Output PNG · \(result!.width) × \(result!.height)"
+    }
+    status.stringValue = T(msg.isEmpty ? info : msg)
     if editing { scale.selectItem(at:editingScale) } else if !ready { scale.selectItem(at:0) }
     zoom()
   }
@@ -244,7 +250,7 @@ final class EvidenceView: NSView {
   @objc func save(){
     let p = NSOpenPanel()
     p.canChooseFiles = false; p.canChooseDirectories = true; p.canCreateDirectories = true
-    p.prompt = "存入新子目录"; p.message = "仅选本地非同步目录。新建独立目录保存 evidence.png。"
+    p.prompt = T("存入新子目录"); p.message = T("仅选本地非同步目录。新建独立目录保存 evidence.png。")
     guard p.runModal() == .OK, let parent = p.url else {
       refresh("已取消本次保存。 / Save cancelled.")
       return

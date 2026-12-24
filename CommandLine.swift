@@ -81,8 +81,8 @@ import Foundation
       reply(
         [
           "version": 1, "dry_run": directory == nil, "requires_review": true, "saved": saved.count,
-          "scope": brief.scopeEnglish, "keep": brief.keepEnglish, "scope_zh_Hans": brief.scope,
-          "keep_zh_Hans": brief.keep, "color": brief.finish.ink.hex, "style": brief.finish.rawValue,
+          "scope": brief.scope, "keep": brief.keep, "scope_en": brief.scopeEnglish, "scope_zh_Hans": brief.scope,
+          "keep_en": brief.keepEnglish, "keep_zh_Hans": brief.keep, "color": brief.finish.ink.hex, "style": brief.finish.rawValue,
           "results": rows,
         ], failed ? 2 : 0)
     } catch { fail("task_failed") }

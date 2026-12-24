@@ -1,15 +1,15 @@
 # 在 Mac 上安装 Partif
 
-**5.1 RC17 · Apple 芯片 · macOS 14 及以上为构建目标。** 点左上角苹果菜单 → 关于本机，查看芯片和系统。仅在 Apple 芯片 Mac、macOS 26.6.2 做过本机测试。Intel Mac、Windows、手机不适用。
+**5.1 RC18 · Apple 芯片 · macOS 14 及以上为构建目标。** 点左上角苹果菜单 → 关于本机，查看芯片和系统。仅在 Apple 芯片 Mac、macOS 26.6.2 做过本机测试。Intel Mac、Windows、手机不适用。
 
 ## 01　下载磁盘映像
 
-从 [ZhuokaiLyu/partif 的 RC17 发布页](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.17) 展开 **Assets**，下载 **Partif-5.1.0-rc.17-arm64.dmg**。Source code 是源码，CLI 和 MCP 是独立的可选工具。安装桌面版无需开发环境、账号或订阅。
+从 [ZhuokaiLyu/partif 的 RC18 发布页](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.18) 展开 **Assets**，下载 **Partif-5.1.0-rc.18-arm64.dmg**。Source code 是源码，CLI 和 MCP 是独立的可选工具。安装桌面版无需开发环境、账号或订阅。
 
 本版使用本机临时签名，未经 Apple 开发者身份签名和公证。请核实仓库和文件来源。若文件保存在默认下载目录，在“终端”运行以下命令。将输出的 64 位十六进制值与发布页 SHA256SUMS.txt 的 DMG 一行逐字比较。文件夹或文件名不同，请相应调整路径。
 
 ```sh
-shasum -a 256 ~/Downloads/Partif-5.1.0-rc.17-arm64.dmg
+shasum -a 256 ~/Downloads/Partif-5.1.0-rc.18-arm64.dmg
 ```
 
 校验只能比对文件内容，不能替代身份认证。来源不明或校验不一致时请停止。
@@ -28,7 +28,9 @@ shasum -a 256 ~/Downloads/Partif-5.1.0-rc.17-arm64.dmg
 
 **如果提示文件损坏、会损害电脑、含恶意软件，或没有允许选项，请停止。** 不要关闭系统保护或清除隔离标记。受管理的 Mac 可能禁止安装。退出可直接按 ⌘Q。
 
-## 04　用虚构样例试一次
+## 04　选择语言并用虚构样例试一次
+
+首次打开时，中文系统默认简体中文，其他系统默认英文。从屏幕顶部 **partif → Language → 简体中文** 切换，或用 **partif → 语言 → English** 切回。指令可使用任一语言。部分高级对话框、示例和诊断提示仍为中文。
 
 ![Partif 中文任务页](tasks.png)
 

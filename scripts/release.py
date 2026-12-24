@@ -40,7 +40,7 @@ def manifests():
               "partif.icns", "Tests/booking.png", "docs/Release.md", "docs/Tests.md",
               "docs/English.md", "docs/Install.en.md", "docs/try.html", *BUILD, *DOCS, *PROFILES,
               ".github/workflows/bilingual-macos.yml"}
-    source.update({"NOTICE.md", "docs/Install.md", "docs/drag.svg", "docs/security.svg",
+    source.update({"NOTICE.md", "docs/Install.md", "docs/drag-en.svg", "docs/security-en.svg", "docs/tasks-en.png", "docs/drag.svg", "docs/security.svg",
                    ".github/ISSUE_TEMPLATE/config.yml", ".github/ISSUE_TEMPLATE/experience.md",
                    "scripts/dmg.sh", "scripts/guide.py"})
     source.update(f"demo/{scene}-{view}.png" for scene in ("flow","support")
@@ -54,7 +54,7 @@ def manifests():
                   chat_cards.py chat_mixed.py record_layouts.py ordinary.py
                   agent.py background.py boundary.py fixtures.py independent.py styles.py workflow.py receipts.py fields.py support.py delivery.py
                   Disclosure.swift disclosure.py adjacent.py cents.py HandoffTests.swift handoff.sh handoff.py handoff_holdout.py
-                  run.sh scenes.sh screens.sh vision.sh i18n.py i18n-fixtures.json""".split())
+                  run.sh scenes.sh screens.sh vision.sh i18n.py english.py LanguageTests.swift i18n-fixtures.json""".split())
     return {"source": source, "macOS-arm64": DOCS | APP_FILES | {"partif使用说明.txt"},
             "cli-macOS-arm64": DOCS | {CLI}, "agent-macOS-arm64": DOCS | PROFILES | {AGENT}}
 

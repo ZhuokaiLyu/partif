@@ -91,7 +91,7 @@ struct StyleProfile: Codable, Equatable {
   {
     let proposed = choice(scene)
     var result = base
-    let explicit = Brief.styleSyntax(text).contains("用") || revision
+    let explicit = Brief.styleSyntax(try Brief.canonical(text)).contains("用") || revision
     if explicit {
       guard (mode == .auto ? permits : [favorite]).contains(base.finish.caption) else {
         throw Issue("style_not_permitted")

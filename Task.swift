@@ -27,7 +27,7 @@ struct Brief {
   mutating func acceptKeep(_ value: Any?) -> Bool {
     guard let value else { return true }
     guard let supplied = value as? [String], supplied.count <= 8 else { return false }
-    let names = supplied.map { Self.englishLabels[$0.lowercased()] ?? $0 }
+    let names = supplied.map { Self.labels.contains($0) ? $0 : (Self.englishLabels[$0.lowercased()] ?? $0) }
     guard Set(names).count == names.count, Set(names).isSubset(of: Set(Self.labels)),
       keep.isEmpty || Set(keep) == Set(names)
     else { return false }
@@ -35,8 +35,22 @@ struct Brief {
     return true
   }
   static func hasValue(_ label: String, in line: String) -> Bool {
-    guard let range = line.range(of: Policy.normalized(label)) else { return false }
-    return FieldValue.valid(label,suffix:String(line[range.upperBound...]),isolated:false)
+    let key = Policy.normalized(label)
+    if let range = line.range(of:key),
+      FieldValue.valid(label,suffix:String(line[range.upperBound...]),isolated:false) { return true }
+    // Keep the original OCR row for the post-redaction proof. Only treat an
+    // English prefix as a label, never a substring in an unrelated word.
+    return englishKeys(label).contains { prefix in
+      line.hasPrefix(prefix) && FieldValue.valid(label, suffix:String(line.dropFirst(prefix.count)), isolated:false)
+    }
+  }
+  static func englishKeys(_ label: String) -> [String] {
+    if label == "发票号" { return ["invoicenumber","invoiceno.","invoice#","invoice:","invoice="] }
+    return englishLabels.filter { $0.value == label }.keys.map(Policy.normalized).sorted { $0.count > $1.count }
+  }
+  static func isRevision(_ text: String) -> Bool {
+    guard let canonical = try? canonical(text) else { return false }
+    return ["换成", "改成", "再遮住"].contains(where: Policy.normalized(canonical).hasPrefix)
   }
   var policy: Policy { targets.isEmpty ? Policy() : Policy(kinds: Set(targets)) }
   var scope: String { targets.isEmpty ? "常规隐私" : targets.map(\.rawValue).joined(separator: "、") }
@@ -54,14 +68,17 @@ struct Brief {
   }
   var scopeEnglish: String { targets.isEmpty ? "standard private data" : targets.map(Self.englishName).joined(separator: ", ") }
   var keepEnglish: [String] { keep.map { value in
-    Self.englishLabels.first(where: { $0.value == value })?.key ?? value
+    value == "入住" ? "check-in" : Self.englishLabels.keys.sorted().first(where: { Self.englishLabels[$0] == value }) ?? value
   } }
   var commandEnglish: String {
-    "Hide " + scopeEnglish + (keepEnglish.isEmpty ? "" : ", keep " + keepEnglish.joined(separator: ", ")) + "."
+    let color = englishUI[finish.ink.name] ?? finish.ink.hex
+    let texture = englishUI[finish.texture.rawValue] ?? "Solid"
+    let verb = finish == .solid ? "Hide " : "Use " + color + " " + texture + " to hide "
+    return verb + scopeEnglish + (keepEnglish.isEmpty ? "" : ", keep " + keepEnglish.joined(separator: ", ")) + "."
   }
   static let supportExample = "遮住邮箱和路径，保留错误码"
   static let example = "用海蓝雾墨遮住姓名和电话"
-  static let englishSupportExample = "Hide email addresses and file paths, keep error codes."
+  static let englishSupportExample = "Hide emails and paths, keep error codes."
 
   static let englishKinds: [String: String] = [
     "standard private data": "常规隐私", "standard privacy": "常规隐私",
@@ -72,7 +89,7 @@ struct Brief {
     "email": "邮箱", "emails": "邮箱", "email address": "邮箱", "email addresses": "邮箱",
     "file path": "路径", "file paths": "路径", "path": "路径", "paths": "路径",
     "face": "人脸", "faces": "人脸", "qr code": "二维码", "qr codes": "二维码", "barcode": "二维码", "barcodes": "二维码",
-    "long number": "长号码", "long numbers": "长号码", "id number": "长号码", "id numbers": "长号码",
+    "long id numbers": "长号码", "long number": "长号码", "long numbers": "长号码", "id number": "长号码", "id numbers": "长号码",
     "account": "账号", "accounts": "账号", "account and secret": "账号", "accounts and secrets": "账号",
     "credential": "账号", "credentials": "账号", "secret": "账号", "secrets": "账号",
     "ipv4": "ipv4", "ipv4 address": "ipv4", "ipv4 addresses": "ipv4"
@@ -85,9 +102,11 @@ struct Brief {
   ]
   private static func englishList(_ source: String, table: [String: String]) throws -> [String] {
     let normalized = source.lowercased().replacingOccurrences(of: "&", with: " and ")
-    let tokens = normalized.components(separatedBy: ",").flatMap {
-      $0.components(separatedBy: " and ")
-    }.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+      .replacingOccurrences(of:"accounts and secrets",with:"credentials")
+      .replacingOccurrences(of:"qr codes and barcodes",with:"qr codes")
+    let tokens = normalized.replacingOccurrences(of: ", and ", with: ", ")
+      .replacingOccurrences(of: " and ", with: ",").components(separatedBy: ",")
+      .map { $0.trimmingCharacters(in: .whitespaces) }
     guard !tokens.isEmpty else { throw Issue("Unsupported or incomplete English instruction.") }
     let values = tokens.compactMap { table[$0] }
     guard values.count == tokens.count else { throw Issue("Unsupported or incomplete English instruction.") }
@@ -97,6 +116,11 @@ struct Brief {
     var rest = source.lowercased().trimmingCharacters(in: .whitespaces)
     var values = [String]()
     while !rest.isEmpty && values.count < 2 {
+      if values.isEmpty, rest.hasPrefix("#"), let ink = Ink(hex:String(rest.prefix(7))) {
+        values.append(ink.hex)
+        rest = String(rest.dropFirst(7)).trimmingCharacters(in:.whitespaces)
+        continue
+      }
       guard let key = englishStyles.keys.sorted(by: { $0.count > $1.count }).first(where: {
         rest == $0 || rest.hasPrefix($0 + " ")
       }), let value = englishStyles[key] else {
@@ -112,12 +136,13 @@ struct Brief {
     return values
   }
   private static func canonicalEnglish(_ input: String) throws -> String? {
+    guard input.utf8.count <= 512 else { throw Issue("Instruction too long.") }
     var s = input.trimmingCharacters(in: .whitespacesAndNewlines)
     guard s.unicodeScalars.allSatisfy({ $0.value < 128 }) else { return nil }
     while s.last == "." || s.last == "!" { s.removeLast() }
     s = s.lowercased().replacingOccurrences(of: "  ", with: " ")
     if s.hasPrefix("change to ") || s.hasPrefix("switch to ") {
-      let raw = s.hasPrefix("change to ") ? String(s.dropFirst(10)) : String(s.dropFirst(10))
+      let raw = String(s.dropFirst(10))
       let parts = try englishStyle(raw)
       guard parts.count <= 2 else { throw Issue("Specify one color and one texture only.") }
       return "换成" + parts.joined()
@@ -126,6 +151,9 @@ struct Brief {
     if s.hasPrefix("also ") { revision = true; s.removeFirst(5) }
     var style = ""
     if s.hasPrefix("use "), let range = s.range(of: " to ") {
+      guard !revision, range.lowerBound > s.index(s.startIndex, offsetBy: 4) else {
+        throw Issue("Specify a style separately from an addition.")
+      }
       let raw = String(s[s.index(s.startIndex, offsetBy: 4)..<range.lowerBound])
       let parts = try englishStyle(raw)
       guard parts.count <= 2 else { throw Issue("Specify one color and one texture only.") }
@@ -431,6 +459,7 @@ struct Workset {
           func inspectLabels(_ line: String, _ page: Int, _ groups: [[String]]) {
             for group in groups {
               let count = group.reduce(0) { $0 + line.components(separatedBy:$1).count - 1 }
+                + group.filter { label in Brief.englishKeys(label).contains(where: line.hasPrefix) }.count
               guard count > 0 else { continue }
               if count > 1 { ambiguous = true }
               if let first = distinct[group[0]] {

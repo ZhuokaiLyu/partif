@@ -252,15 +252,15 @@ extension Desk {
   }
 
   func confirmTaskReplacement() -> Bool {
-    !jobs.unsavedCorrections || alert("放弃未保存的修正？",
-      "继续会移除本批的暂存框和未另存的人工副本。已存文件不会更新。", "放弃并继续")
+    !jobs.unsavedCorrections || alert(localizedPrompt("放弃未保存的修正？", "Discard unsaved corrections?"),
+      localizedPrompt("继续会移除本批的暂存框和未另存的人工副本。已存文件不会更新。", "This removes temporary boxes and unsaved manual copies. Saved files stay unchanged."), localizedPrompt("放弃并继续", "Discard and Continue"))
   }
   func requestRepair() {
     guard agentMode, !busy, jobs.canRepair else { return }
     let n = jobs.selected + 1
-    guard alert("修正第 \(n) 份会显示原件",
-      "请先结束屏幕共享。进入后，本份旧副本会从本轮导出中撤下。已存文件和剪贴板不会撤回。可暂存返回，不影响其他项。",
-      "显示原件并修正") else { return }
+    guard alert(localizedPrompt("修正第 \(n) 份会显示原件", "Editing copy \(n) reveals the original"),
+      localizedPrompt("请先结束屏幕共享。进入后，本份旧副本会从本轮导出中撤下。已存文件和剪贴板不会撤回。可暂存返回，不影响其他项。", "Stop screen sharing. The previous draft will leave this export. Saved files and the clipboard will not be recalled. You can keep temporary edits without affecting other items."),
+      localizedPrompt("显示原件并修正", "Show Original and Edit")) else { return }
     openRepair()
   }
   func openRepair() {
@@ -365,18 +365,21 @@ extension Desk {
     let reason = jobs.receipt?.items[context.slot].edit?.reason ?? ""
     let previous = reason.isEmpty ? "" : "\n原拦截原因 · " + reason
     let panel = NSAlert()
-    panel.messageText = "已逐页核对第 \(context.slot + 1) 份？"
+    panel.messageText = localizedPrompt("已逐页核对第 \(context.slot + 1) 份？", "Reviewed every page of copy \(context.slot+1)?")
     panel.informativeText = context.brief.request + previous
       + "\n请确认没有漏遮，必留内容完整可读。此项将标为人工核对，不再自动判定类别和必留文字。"
       + (copy ? "复制会替换本机剪贴板。" : "返回任务后可另存。")
     panel.addButton(withTitle: "取消")
-    panel.addButton(withTitle: copy ? "已核对，复制并返回" : "已核对，放回任务")
+    if AppLanguage.isEnglish {
+      panel.informativeText = context.brief.displayRequest + "\n" + reason + "\nCheck all masks and required content. Your review replaces automatic category and field checks." + (copy ? " Copying replaces the clipboard." : " Save after returning to the task.")
+    }
+    panel.addButton(withTitle: copy ? localizedPrompt("已核对，复制并返回", "Reviewed · Copy and Return") : localizedPrompt("已核对，放回任务", "Reviewed · Return to Task"))
     let next = copy ? nil : nextBorrowed
     if let next {
-      panel.addButton(withTitle: "已核对，打开第 \(next+1) 份原件")
-      panel.informativeText += "\n连续核对会显示下一份原件，请保持屏幕共享关闭。"
+      panel.addButton(withTitle: localizedPrompt("已核对，打开第 \(next+1) 份原件", "Review original \(next+1)"))
+      panel.informativeText += localizedPrompt("\n连续核对会显示下一份原件，请保持屏幕共享关闭。", "\nThe next original will be visible. Keep screen sharing off.")
     }
-    switch panel.runModal() {
+    switch panel.partifRunModal() {
     case .alertSecondButtonReturn: approveManual(copyTo:copy ? .general : nil)
     case .alertThirdButtonReturn:
       if let next, next == nextBorrowed { approveManual(copyTo:nil, thenOpen:next) }

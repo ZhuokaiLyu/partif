@@ -108,8 +108,12 @@ final class Desk: TopView {
       taskHelp()
       return
     }
+    if AppLanguage.isEnglish {
+      _ = alert("Partif · Manual editing", "Drag a box to mask a region. Hold Shift to add boxes. Tab selects the next box. Use arrow keys to adjust it and Delete to remove it. ⌘R runs detection. ⌘K marks areas that must stay visible. Reveal Inside hides everything outside the boxes. Check each page with ⌘S before saving a copy. Batch scans can miss details. Review every file.")
+      return
+    }
     _ = alert(
-      "Partif 5.1 RC 17 · 离线打码",
+      "Partif 5.1 RC 18 · 离线打码",
       "单份文件：拖框，或点「自动识别」扫描所有普通遮挡页。设置可导入 UTF-8 词表。拖动选区可移动，拖边缘改大小。按住 Shift 叠加新框。Tab 切换选区，方向键微调，Delete 移除。必留区仅检查画面范围，不识别内容。\n\n批量：多选、拖入或选择文件夹。若要固定位置，先打开样本画框，再点「批量处理」并勾选叠加位置。批量结果必须人工复核。\n\n保存或复制后，返回修改再预览。橙色提示相对上份副本新增的公开区域。仅在同一次打开期间比较，不保存历史。\n\n导出时会反转隐藏像素重新遮挡，比较两次编码的图像数据。它不能发现漏框、压缩痕迹、倒影或上下文线索。PDF 转成图片页，批注和签名会丢失。\n\n所有材质先涂黑，再用与原件无关的纹理填充，整份文件使用同一款。预览可复扫本页，复扫仍可能漏检。仅在主动粘贴或复制时读写剪贴板，本机剪贴板管理器可能留存复制内容。"
     )
   }
@@ -175,7 +179,7 @@ final class Desk: TopView {
     p.canChooseDirectories = false
     p.canChooseFiles = true
     p.title = "选择需要处理的文件"
-    p.prompt = "打开"
+    p.prompt = T("打开")
     p.allowedContentTypes = Source.suffixes.compactMap { UTType(filenameExtension: $0) }
     if p.runModal() == .OK, let u = p.url {
       if p.urls.count > 1 { startBatch(p.urls) } else { open(u) }
@@ -277,7 +281,7 @@ final class Desk: TopView {
     guard !busy, review == nil, plans.indices.contains(index), !plans[index].omit else { return }
     if board.marking { togglePin() }
     guard plans[index].reveal != reveal else { return }
-    if plans[index].boxes.isEmpty || alert("切换本页的打码方式？", "两种模式公开的范围相反。切换会清空本页已有选区，可以撤销。", "切换方式") {
+    if plans[index].boxes.isEmpty || alert(localizedPrompt("切换本页的打码方式？", "Switch this page’s mode?"), localizedPrompt("两种模式公开的范围相反。切换会清空本页已有选区，可以撤销。", "The modes reveal opposite areas. Switching clears selections on this page. You can undo this."), localizedPrompt("切换方式", "Switch Mode")) {
       modify(Plan(reveal: reveal, keep: plans[index].keep,
         initialDisclosure:plans[index].initialDisclosure))
     }
@@ -432,14 +436,14 @@ final class Desk: TopView {
   // Show the actual exposed pixels together, never an OCR transcription.
   // Expansions have their own orange overlay and separate permission gate.
   func confirmLimitedCopy(copy: Bool,
-    present: (NSAlert) -> NSApplication.ModalResponse = { $0.runModal() }) -> Bool {
+    present: (NSAlert) -> NSApplication.ModalResponse = { $0.partifRunModal() }) -> Bool {
     guard canConfirm, let current = review, plans.indices.contains(index) else { return false }
     let page = plans[index]
     // Hand-drawn fallback after a declined suggestion needs the same review.
     guard repair == nil, current.image, page.reveal,
       (1...3).contains(page.boxes.count), board.extra.isEmpty, !current.unmarked else { return true }
     let alert = NSAlert()
-    alert.messageText = "只公开这 \(page.boxes.count) 处？"
+    alert.messageText = AppLanguage.isEnglish ? "Reveal only these \(page.boxes.count) areas?" : "只公开这 \(page.boxes.count) 处？"
     alert.informativeText = "下方是成品中的实际画面。请检查是否夹带其他数字、姓名或账号，文字是否完整。"
       + (page.boxes.count > 1 ? "如是账单，请确认发票号、金额和日期属于同一笔。" : "")
     alert.addButton(withTitle:"返回检查")
@@ -471,12 +475,12 @@ final class Desk: TopView {
     if current.last {
       guard confirmLimitedCopy(copy:false) else { return }
       let p = NSSavePanel()
-      p.title = "保存已打码副本"
-      p.prompt = "保存新文件"
+      p.title = T("保存已打码副本")
+      p.prompt = T("保存新文件")
       p.nameFieldStringValue =
         "已处理-" + String(UUID().uuidString.prefix(6)) + (current.image ? ".png" : ".pdf")
       p.allowedContentTypes = current.image ? [.png] : [.pdf]
-      p.message = "请使用新文件名，不要覆盖已有文件。敏感资料请保存到未同步的本机文件夹。"
+      p.message = localizedPrompt("请使用新文件名，不要覆盖已有文件。敏感资料请保存到未同步的本机文件夹。", "Use a new file name. Save sensitive data to an unsynced local folder.")
       guard p.runModal() == .OK, let u = p.url else { return }
       dest = u
     }

@@ -190,13 +190,14 @@ extension Desk {
       input.action = #selector(executeTask)
       input.cell?.sendsActionOnEndEditing = false
       input.identifier = NSUserInterfaceItemIdentifier("partif.instruction")
-      input.setAccessibilityLabel("处理指令")
+      input.setAccessibilityLabel(T("处理指令"))
       input.setAccessibilityIdentifier("partif.instruction")
-      input.placeholderString = Brief.supportExample
+      input.placeholderString = jobs.defaultCommand
       addSubview(input)
     }
+    input.font = .systemFont(ofSize: AppLanguage.isEnglish ? 13 : 15, weight:.medium)
     input.isEnabled = !busy && !jobs.hasCorrections
-    input.setAccessibilityHelp(jobs.hint)
+    input.setAccessibilityHelp(T(jobs.hint))
     input.frame = CGRect(x: x + 15, y: l.command + 17, width: l.w - 110, height: 24)
     input.textColor = .labelColor
     if task != nil {
@@ -241,10 +242,10 @@ extension Desk {
     ) -> NSPopUpButton {
       let menu = NSPopUpButton(frame: frame)
       menu.font = .systemFont(ofSize: 12, weight: .medium)
-      menu.addItems(withTitles: list)
-      if !list.contains(current) { menu.addItem(withTitle: current) }
-      menu.selectItem(withTitle: current)
-      menu.setAccessibilityLabel(label)
+      menu.addItems(withTitles: list.map(T))
+      if !list.contains(current) { menu.addItem(withTitle: T(current)) }
+      menu.selectItem(withTitle: T(current))
+      menu.setAccessibilityLabel(T(label))
       menu.isEnabled = !busy && !jobs.hasCorrections
       menu.target = self
       menu.action = action
@@ -294,7 +295,7 @@ extension Desk {
     status.setAccessibilityIdentifier("partif.status")
     status.setAccessibilityLabel("任务状态")
     if let item = jobs.receipt?.items[jobs.selected] {
-      let counts = item.counts.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(
+      let counts = item.counts.sorted { $0.key < $1.key }.map { "\(T($0.key)) \($0.value)" }.joined(
         separator: "，")
       let copy = ticketCopy(item)
       let info = [
@@ -496,9 +497,9 @@ extension Desk {
       jobs.demo
       ? (jobs.inputs.count > 1 ? "示例 \(n) / \(jobs.inputs.count)" : "内置示例")
       : item != nil ? "文件 \(n) / \(jobs.inputs.count)" : "已选 \(jobs.inputs.count) 份文件"
-    if (jobs.receipt?.items.count ?? 0) < 2 { line(0, label, 13, C.muted) }
+    if (jobs.receipt?.items.count ?? 0) < 2 { line(0, AppLanguage.isEnglish ? (jobs.demo ? "Sample" : "File") + " \(n) / \(jobs.inputs.count)" : label, 13, C.muted) }
     line(45, copy.title, 24, copy.warning ? C.warn : C.ink, .semibold)
-    line(81, item.map { "\($0.pages) 页  ·  \($0.masks) 处\($0.manual || $0.paused ? "选区" : "匹配")" } ?? "隐藏原图，仅显示任务信息", 13, C.muted)
+    line(81, item.map { AppLanguage.isEnglish ? "\($0.pages) page(s)  ·  \($0.masks) regions" : "\($0.pages) 页  ·  \($0.masks) 处\($0.manual || $0.paused ? "选区" : "匹配")" } ?? "隐藏原图，仅显示任务信息", 13, C.muted)
     plate(CGRect(x: x, y: y + 123, width: w, height: 1), C.line)
     if let work = jobs.receipt, work.items.count > 1,
        work.items.allSatisfy({ $0.image || $0.bytes == nil }) {
@@ -512,18 +513,18 @@ extension Desk {
     } else if let f = brief?.finish {
       text(f.rawValue, CGRect(x: x, y: y + 134, width: 100, height: 25), 14, .semibold)
       text(
-        f.ink.name + "   " + f.ink.hex, CGRect(x: x + 74, y: y + 134, width: w - 74, height: 25),
+        T(f.ink.name) + "   " + f.ink.hex, CGRect(x: x + 74, y: y + 134, width: w - 74, height: 25),
         12, .medium, C.muted, .right)
       let swatch = CGRect(x: x, y: y + 166, width: w, height: 50)
       f.drawSample(swatch)
       plate(swatch, .clear, 0, C.line, 0.7)
     }
-    let matches = item?.counts.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(
+    let matches = item?.counts.sorted { $0.key < $1.key }.map { "\(T($0.key)) \($0.value)" }.joined(
       separator: "   ")
     let scope = brief.map { (item == nil ? "" : "识别范围 · ") + $0.scope }
     let content = (matches?.isEmpty == false ? matches : nil) ?? scope ?? "等待输入"
     let keep = brief?.keep ?? []
-    let info = content + (keep.isEmpty ? "" : "\n必留 · " + keep.joined(separator: "、"))
+    let info = T(content) + (keep.isEmpty ? "" : (AppLanguage.isEnglish ? "\nKeep · " : "\n必留 · ") + T(keep.joined(separator: "、")))
     text(info, CGRect(x: x, y: y + 225, width: w, height: 70), 13, .medium, C.ink, .left, true)
     plate(CGRect(x: x, y: y + 298, width: w, height: 1), C.line)
     text(

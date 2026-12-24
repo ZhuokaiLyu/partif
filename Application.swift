@@ -9,7 +9,12 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
   @objc private func useChinese() { changeLanguage(.zhHans) }
   @objc private func useEnglish() { changeLanguage(.english) }
   private func changeLanguage(_ language: AppLanguage) {
+    let field = desk.jobs.field
+    let defaultText = field.stringValue == desk.jobs.defaultCommand
     AppLanguage.select(language)
+    if defaultText { field.stringValue = desk.jobs.defaultCommand }
+    field.placeholderString = desk.jobs.defaultCommand
+    desk.board.setAccessibilityLabel(T("打码画布"))
     installMenu()
     window.title = T("Partif · 离线打码")
     desk.refresh()
@@ -38,8 +43,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
     let language = NSMenu(title: T("语言"))
     let languageItem = NSMenuItem(title: T("语言"), action: nil, keyEquivalent: "")
     languageItem.submenu = language
-    let zh = language.addItem(withTitle: T("简体中文"), action: #selector(useChinese), keyEquivalent: "")
-    let en = language.addItem(withTitle: T("英语"), action: #selector(useEnglish), keyEquivalent: "")
+    let zh = language.addItem(withTitle: "简体中文", action: #selector(useChinese), keyEquivalent: "")
+    let en = language.addItem(withTitle: "English", action: #selector(useEnglish), keyEquivalent: "")
     zh.target = self; en.target = self
     zh.state = AppLanguage.current == .zhHans ? .on : .off
     en.state = AppLanguage.current == .english ? .on : .off
@@ -96,68 +101,6 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
     window.contentView = desk
     window.delegate = self
     window.center()
-    /* Menu construction is centralized so a language change can apply immediately.
-    let main = NSMenu()
-    func menu(_ name: String) -> NSMenu {
-      let item = main.addItem(withTitle: name, action: nil, keyEquivalent: "")
-      let menu = NSMenu(title: name)
-      item.submenu = menu
-      return menu
-    }
-    func item(
-      _ menu: NSMenu, _ name: String, _ command: Selector, _ key: String,
-      _ modifiers: NSEvent.ModifierFlags = [.command]
-    ) {
-      let it = menu.addItem(withTitle: name, action: command, keyEquivalent: key)
-      it.target = self
-      it.keyEquivalentModifierMask = modifiers
-    }
-    let app = menu("partif")
-    app.addItem(
-      withTitle: "关于 partif", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
-      keyEquivalent: "")
-    item(app, "体验反馈与本次统计…", #selector(feedback), ",", [.command, .shift])
-    item(app, "partif 使用说明", #selector(help), "?")
-    app.addItem(.separator())
-    app.addItem(
-      withTitle: "隐藏 partif", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-    app.addItem(
-      withTitle: "退出 partif", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-    let file = menu("文件")
-    item(file, "仅公开所选 PNG…", #selector(fragments), "e", [.command, .shift])
-    item(file, "输入处理指令", #selector(instruction), "l")
-    item(file, "执行处理指令", #selector(execute), "\r")
-    item(file, "停止任务", #selector(stop), ".")
-    file.addItem(.separator())
-    item(file, "打开…", #selector(choose), "o")
-    item(file, "批量处理…", #selector(pickBatch), "b")
-    file.addItem(.separator())
-    item(file, "自动识别", #selector(scan), "r")
-    item(file, "粘贴截图", #selector(pastePicture), "v", [.command, .shift])
-    item(file, "标记必留区", #selector(pin), "k")
-    item(file, "预览成品", #selector(review), "s")
-    item(file, "关闭文件", #selector(resetFile), "w")
-    let edit = menu("编辑")
-    item(edit, "撤销本页修改", #selector(undo), "z")
-    item(edit, "重做本页修改", #selector(redo), "z", [.command, .shift])
-    edit.addItem(.separator())
-    edit.addItem(withTitle: "剪切", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-    edit.addItem(withTitle: "复制", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-    edit.addItem(withTitle: "粘贴", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-    edit.addItem(withTitle: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
-    let view = menu("显示")
-    item(view, "放大", #selector(zoomIn), "=")
-    item(view, "缩小", #selector(zoomOut), "-")
-    item(view, "适应窗口", #selector(fit), "0")
-    item(view, "上一页", #selector(prev), "[")
-    item(view, "下一页", #selector(next), "]")
-    item(view, "显示或收起工具栏", #selector(focus), "\\")
-    let wm = menu("窗口")
-    wm.addItem(
-      withTitle: "最小化", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-    wm.addItem(withTitle: "缩放", action: #selector(NSWindow.performZoom(_:)), keyEquivalent: "")
-    NSApp.windowsMenu = wm
-    NSApp.mainMenu = main */
     installMenu()
     if CommandLine.arguments.contains("--self-test") {
       do {

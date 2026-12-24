@@ -72,6 +72,12 @@ with tempfile.TemporaryDirectory() as tmp:
             elif expect=='blocked':assert use('save',True,job=current)['error']=='nothing_ready'
             jobs.append(dict(command=command,submit_ms=latency,until_observed_ms=elapsed,report=result))
             return result
+        english=turn('Use ocean blue frosted ink to hide names and phone numbers.', 'ready',keep=['check-in','room type'])
+        assert english['keep_en']==['check-in','room type'] and english['keep']==['入住','房型']
+        assert turn('Change to pine green tape.', 'ready')['style']['applied']=='松绿胶带'
+        assert turn('Also hide emails.', 'blocked')['results'][0]['state']=='missing_target'
+        use('clear',job=current)
+        current=None
         r=turn('用海蓝雾墨遮住姓名和电话','ready',keep=['入住','房型'])
         assert r["results"][0]["checks"] == {"verified_pages":1, "preserved_rows":2}, r
         assert not list(out.iterdir())

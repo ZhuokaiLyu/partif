@@ -1,12 +1,6 @@
 # Partif · Offline redaction for macOS
 
-> The maintained English overview is now the repository [README](../README.md), with a separate [installation guide](Install.en.md). This page retains detailed RC17 workflow notes. RC18 bilingual source is a candidate, not a published or real-Mac-verified release.
-
-[Download RC17 for Apple silicon](https://github.com/ZhuokaiLyu/partif/releases/download/v5.1.0-rc.17/Partif-5.1.0-rc.17-arm64.dmg) · [Illustrated installation guide](Install.md) · [Checksums and optional utilities](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.17)
-
-RC17 has a Chinese interface. The RC18 source candidate adds English and Simplified Chinese with system-based selection and an in-app switch. Target: macOS 14+. Builds are ad hoc signed and not notarized. macOS may block them. Verify origin and checksum and follow [Apple’s guidance](https://support.apple.com/en-us/102445). Stop if macOS reports damage or malware. Never disable system protections.
-
-For one PNG, use 仅公开所选 (⇧⌘E). Select one to four **public** regions. Preview the final image, check the edges, confirm, then save or copy. The optional disclosure note is based on your choices and cannot establish safety. The main window retains automatic detection, batch and manual editing, PDF and text. Always inspect every output before sharing.
+[Download RC18](https://github.com/ZhuokaiLyu/partif/releases/download/v5.1.0-rc.18/Partif-5.1.0-rc.18-arm64.dmg) · [Illustrated installation](Install.en.md) · [Release files](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.18)\n\nPartif supports English and Simplified Chinese. The descriptions below include Chinese labels for reference. Some advanced dialogs remain in Chinese. Use **partif → Language** to switch.\n\nFor one PNG, use 仅公开所选 (⇧⌘E). Select one to four **public** regions. Preview the final image, check the edges, confirm, then save or copy. The optional disclosure note is based on your choices and cannot establish safety. The main window retains automatic detection, batch and manual editing, PDF and text. Always inspect every output before sharing.
 
 **Share a support screenshot with the error code visible and your email and file path covered.**
 
@@ -14,9 +8,9 @@ In 5.1 RC, open 样式偏好 to pin a favorite, receive suggestions without chan
 
 Click 试用示例 and press Return. The Chinese command `遮住邮箱和路径，保留错误码` tells partif to cover the email and file path and keep the error code. Stop screen sharing before opening 预览与复制. Check that E407 is readable and both private rows are covered. Review the entire copy. Use 预订示例 for the separate booking example.
 
-partif parses a limited Chinese grammar locally. A desktop assistant such as [Skydive](https://openai.com/index/meet-skydive/) may see the entire desktop. Choose inputs and a local destination before screen sharing. End the session before opening originals or results. No live Skydive test has been performed. For fully offline use, operate partif locally. The optional [CLI](CLI.md) reads JSON from stdin, supports dry runs and inherits the caller's permissions outside the GUI sandbox.
+partif parses a limited English and Chinese grammar locally. A desktop assistant such as [Skydive](https://openai.com/index/meet-skydive/) may see the entire desktop. Choose inputs and a local destination before screen sharing. End the session before opening originals or results. No live Skydive test has been performed. For fully offline use, operate partif locally. The optional [CLI](CLI.md) reads JSON from stdin, supports dry runs and inherits the caller's permissions outside the GUI sandbox.
 
-![Task mode with a synthetic example](tasks.png)
+![Task mode with a synthetic example](tasks-en.png)
 
 The GUI, CLI and local MCP server accept built-in keep labels. Missing labels, conflicts or failed readback can block a copy. Both passes use Apple Vision and can share blind spots. Use a dedicated inbox with MCP. Request categories and labels only. Receipts omit OCR text, but a client with filesystem or screen access may still see originals. [Try a fictional booking offline](try.html) after extracting the source package.
 
@@ -40,7 +34,7 @@ Choose 手动编辑 for visual adjustments. You blacked out a phone number in th
 
 Keep the same document open after saving a copy. Remove or shrink a mask, then preview again. partif highlights newly visible regions in orange and pauses saving and copying until you acknowledge the difference. The restore button keeps only the intersection of what both versions disclose. Comparison uses the most recent save or copy in this session. There is no persistent history or cross-file matching.
 
-- Runs on Apple Silicon, macOS 14 or later. The user interface is in Simplified Chinese.
+- Runs on Apple Silicon, macOS 14 or later. Choose English or Simplified Chinese.
 - Uses Apple Vision for local OCR, faces and barcodes. Choose rule categories or import a UTF-8 keyword list. Review suggestions manually. Detected text is covered by row.
 - Combine seven presets or a six-digit RGB command with a solid fill, matte tape, frosted ink, dry brush, paper or synthetic pixels. A new opaque black raster receives only permitted RGB spans. Styles are generated independently of the source and applied over the cleared area. One finish applies to the entire document or batch.
 - Mark required areas with ⌘K. Preview is blocked if any required rectangle is obscured. This checks geometry only. Use 复扫本页 on a preview to rescan with your selected rules. A match requires a decision. Batch output with residual matches is skipped. A template alone cannot detect residuals.

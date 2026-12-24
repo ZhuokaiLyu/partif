@@ -128,10 +128,10 @@ enum Art {
       mono("SUPPORT   /   01", -177,-180,12, muted,1.4)
       plate(CGRect(x:161,y:-180,width:13,height:13), C.orange, 6.5)
       text("同步失败", CGRect(x:-178,y:-147,width:200,height:40),26,.bold,ink)
-      text("错误码", CGRect(x:-176,y:-94,width:84,height:28),15,.medium,muted)
+      text(AppLanguage.isEnglish ? "Error" : "错误码", CGRect(x:-176,y:-94,width:84,height:28),15,.medium,muted)
       mono("E407",-86,-94,22,green,1)
       text("保留",CGRect(x:107,y:-95,width:68,height:28),14,.semibold,green,.right)
-      for (i,label) in ["邮箱","路径"].enumerated() {
+      for (i,label) in (AppLanguage.isEnglish ? ["Email","Path"] : ["邮箱","路径"]).enumerated() {
         let y = CGFloat(i*55)-44
         text(label, CGRect(x:-176,y:y,width:62,height:28),15,.medium,muted)
         plate(CGRect(x:-86,y:y+3,width:i == 0 ? 143 : 182,height:23), NSColor.black, 2)
@@ -206,7 +206,9 @@ enum Art {
       text("山湖旅舍", CGRect(x: 31, y: 78, width: 255, height: 49), 32, .bold, ink)
       text("预订确认单    /    虚构示例", CGRect(x: 33, y: 130, width: 265, height: 24), 14, .medium, muted)
       plate(CGRect(x: 33, y: 172, width: 253, height: 1), NSColor(0xadafb1))
-      let rows = [
+      let rows = AppLanguage.isEnglish ? [
+        ("Check-in", "08.16  –  08.18"), ("Name:", "Morgan Vale"), ("Phone:", "138 0000 0000"), ("Room", "Lake cabin   ×   1"),
+      ] : [
         ("入住", "08.16  –  08.18"), ("姓名", "林小舟"), ("电话", "138 0000 0000"), ("房型", "湖景木屋   ×   1"),
       ]
       for (i, row) in rows.enumerated() {

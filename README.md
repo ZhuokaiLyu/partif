@@ -2,29 +2,31 @@
 
 Partif hides private information in screenshots, PDFs, long images, batches, and text **on your Mac**. It can keep fields the recipient needs—for example, an error code—while covering email addresses and file paths. No document content is sent to Partif or to an online model.
 
-> Bilingual RC18 source candidate. The existing [RC17 download](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.17) remains available and unchanged, but its desktop interface is Chinese. This branch must pass real macOS bilingual, installer, and legacy regression testing before any RC18 binary is published.
+**[Download Partif for Mac · RC18](https://github.com/ZhuokaiLyu/partif/releases/download/v5.1.0-rc.18/Partif-5.1.0-rc.18-arm64.dmg)** · [All downloads and checksums](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.18)
+
+Apple silicon · macOS 14+ target · ad hoc signed, without Apple notarization. Read the first-open instructions below. The main interface supports English and Simplified Chinese. Some advanced dialogs, examples, diagnostic messages and reference material remain in Chinese.
 
 [中文说明](README.zh-CN.md) · [English installation guide](docs/Install.en.md) · [CLI](docs/CLI.md) · [Local MCP server](docs/Background.md) · [Test plan](docs/Tests.md) · [Security boundaries](SECURITY.md)
 
-![Partif task screen using fictional data](docs/tasks.png)
+![Partif task screen using fictional data](docs/tasks-en.png)
 
 ## What stays available
 
 - Desktop task mode, manual editing, selected-fragment cards, PNG/JPEG/HEIC/TIFF/WebP input, image-only PDF output, long-image review, batch processing, CLI, and local MCP.
-- Simplified Chinese and English. The first launch follows macOS: Simplified Chinese systems use Chinese; every other system defaults to English. Change it immediately from **partif → Language**.
+- Simplified Chinese and English. The first launch follows macOS: Chinese systems use Chinese; every other system defaults to English. Change it immediately from **partif → Language**.
 - Chinese instructions remain compatible. English uses the same strict local parser. Example: `Hide email addresses and file paths, keep error codes.`
 - Unsupported, ambiguous, or partially recognized instructions are rejected as a whole. Partif never silently drops an unknown condition and runs a weaker request.
 - Processing remains local. The app sandbox has no network entitlement. CLI and MCP inherit the invoking process's file permissions, so use dedicated folders.
 
 ## Quick start
 
-1. Follow the [illustrated installation guide](docs/Install.en.md). For this unverified source candidate, build on an Apple-silicon Mac instead of treating it as a released binary.
+1. Follow the [illustrated installation guide](docs/Install.en.md). Drag partif.app to Applications. No Xcode, account or subscription required.
 2. Open the fictional support sample.
 3. Enter `Hide email addresses and file paths, keep error codes.`
 4. Stop screen sharing before opening the preview. Confirm that E407 is visible and that both private rows are fully covered.
 5. Review every page and edge before saving or sharing. A successful automatic scan does not prove that an output is safe.
 
-## Build locally
+## Optional local build
 
 Requirements: Apple silicon, macOS 14+, Xcode/Command Line Tools with the macOS SDK, Swift, and Python 3. No package download or paid service is required.
 
@@ -40,7 +42,7 @@ The app is ad-hoc signed and not notarized. Do not disable macOS security protec
 
 ## English instruction boundary
 
-Positive fictional examples:
+Try these instructions with fictional files.
 
 ```text
 Hide names and addresses.

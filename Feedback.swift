@@ -36,14 +36,14 @@ final class SessionFeedback {
     guard enabled else { return nil }
     if fragments {
     return """
-    Partif 5.1.0-rc.17 (32) · 仅公开所选
+    Partif 5.1.0-rc.18 (33) · 仅公开所选
     预览次数 \(ready + blocked)    生成待核对图 \(ready)    拦截 \(blocked)
     复核后调整选区 \(edits) 次
     生成耗时   <5秒 \(durations[0])    5至不足30秒 \(durations[1])    ≥30秒 \(durations[2])
     """
     }
     return """
-    Partif 5.1.0-rc.17 (32) · 本机任务
+    Partif 5.1.0-rc.18 (33) · 本机任务
     处理份次 \(ready + blocked)    生成待复核副本 \(ready)    拦截 \(blocked)
     人工修改后放回 \(edits) 次
     每批处理耗时   <5秒 \(durations[0])    5至不足30秒 \(durations[1])    ≥30秒 \(durations[2])

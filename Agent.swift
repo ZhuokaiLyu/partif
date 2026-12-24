@@ -88,8 +88,8 @@ final class Run: @unchecked Sendable {
   func report() -> Object {
     lock.withLock {
       var r: Object = [
-        "job": job, "instruction": brief.commandEnglish, "instruction_zh_Hans": brief.command,
-        "keep": brief.keepEnglish, "keep_zh_Hans": brief.keep, "files": inputs.count,
+        "job": job, "instruction": brief.command, "instruction_en": brief.commandEnglish,
+        "keep": brief.keep, "keep_en": brief.keepEnglish, "files": inputs.count,
         "current": current, "page": page, "requires_review": true, "saved": saved?.count ?? 0,
       ]
       r["style"] = [
@@ -275,7 +275,7 @@ let tools: [Object] = [
     case "partif_revise":
       guard run.done else { throw Issue("still_processing") }
       guard let text = a["instruction"] as? String,
-        ["换成", "改成", "再遮住"].contains(where: Policy.normalized(text).hasPrefix),
+        Brief.isRevision(text),
         let b = try? Brief.resolve(text, previous: run.brief),
         Set(run.brief.targets).isSubset(of: Set(b.targets))
       else { throw Issue("unsupported_revision") }

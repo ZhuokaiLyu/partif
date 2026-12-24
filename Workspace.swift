@@ -325,8 +325,8 @@ extension Desk {
     }
     let color = NSPopUpButton(frame: CGRect(x: l.right - 99, y: l.material, width: 99, height: 30))
     color.font = .systemFont(ofSize: 12)
-    color.addItems(withTitles: Ink.palette.map { $0.name })
-    color.selectItem(withTitle: finish.ink.name)
+    color.addItems(withTitles: Ink.palette.map { T($0.name) })
+    color.selectItem(withTitle: T(finish.ink.name))
     color.setAccessibilityLabel("遮挡颜色")
     color.toolTip = "遮挡颜色 · 不透明"
     color.isEnabled = !busy
@@ -684,8 +684,8 @@ extension Desk {
       let lines = [
         (
           r.image ? "photo" : "doc",
-          (r.image ? "PNG" : "图片型 PDF") + "  ·  " + r.finish.caption + "  ·  不透明"
-        ), ("rectangle.fill", "\(p.boxes.count) 处\(p.reveal ? "公开" : "遮挡")   ·   \(p.keep.count) 处必留区"),
+          AppLanguage.isEnglish ? (r.image ? "PNG" : "Raster PDF") + " · " + T(r.finish.rawValue) + " · Opaque" : (r.image ? "PNG" : "图片型 PDF") + "  ·  " + r.finish.caption + "  ·  不透明"
+        ), ("rectangle.fill", AppLanguage.isEnglish ? "\(p.boxes.count) regions · \(p.keep.count) required" : "\(p.boxes.count) 处\(p.reveal ? "公开" : "遮挡")   ·   \(p.keep.count) 处必留区"),
         ("checkmark.shield", repair == nil ? "保存时核验遮挡并回读文件" : "人工核对类别与必留内容"),
       ]
       for (j, row) in lines.enumerated() where j != 2 || deliveryAreas.isEmpty {

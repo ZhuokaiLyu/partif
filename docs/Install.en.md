@@ -1,47 +1,39 @@
-# Install Partif on macOS (English)
+# Install Partif on your Mac
 
-This guide uses the existing fictional screenshots for orientation. They show the RC17 Chinese interface; the RC18 source candidate translates the same controls. No English screenshot is claimed until a real macOS capture is reviewed.
+**5.1 RC18 · Apple silicon · macOS 14 or later.** Check Apple menu → About This Mac. This build was tested on macOS 26.6.2. It does not run on Intel Macs, Windows or phones.
 
-## Build the bilingual candidate
+## 01  Download the disk image
 
-On an Apple-silicon Mac with macOS 14 or later and Xcode Command Line Tools:
+[Download Partif-5.1.0-rc.18-arm64.dmg](https://github.com/ZhuokaiLyu/partif/releases/download/v5.1.0-rc.18/Partif-5.1.0-rc.18-arm64.dmg) from [ZhuokaiLyu/partif](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.18). No compiler, account or subscription is required. The Tools folder contains optional CLI and MCP programs.
+
+This release is ad hoc signed. It has no Apple Developer ID signature or notarization. Verify the source. To check a download in your Downloads folder, run this in Terminal.
 
 ```sh
-git clone https://github.com/ZhuokaiLyu/partif.git
-cd partif
-git switch feature/partif-bilingual-rc18
-bash build.sh ../partif-build
-../partif-build/partif.app/Contents/MacOS/partif --self-test
-python3 Tests/i18n.py
+shasum -a 256 ~/Downloads/Partif-5.1.0-rc.18-arm64.dmg
 ```
 
-The result is `../partif-build/partif.app`. It is locally ad-hoc signed, not Developer ID signed, and not notarized.
+Compare all 64 characters with the DMG entry in [SHA256SUMS.txt](https://github.com/ZhuokaiLyu/partif/releases/download/v5.1.0-rc.18/SHA256SUMS.txt). A matching checksum verifies the bytes only. Stop if it differs or you do not trust the source.
 
-## Open without weakening macOS security
+## 02  Drag the app into Applications
 
-1. Move `partif.app` to Applications if desired.
-2. Open it normally from Finder.
-3. If macOS blocks an unidentified developer build, use Finder's **Open** context action or follow [Apple's official guidance](https://support.apple.com/en-us/102445). Do not disable Gatekeeper or remove quarantine recursively.
-4. Stop if macOS reports that the app is damaged or contains malware. Verify the source, commit, signature, and checksum instead.
+Open the DMG. If you have an earlier copy, quit and back it up first. Drag **partif.app** to **Applications**, eject the disk image, then open Partif from Applications.
 
-![RC17 home screen using fictional artwork; RC18 English capture pending real Mac verification](home.png)
+![Drag partif.app to Applications](drag-en.svg)
 
-## Select English or Simplified Chinese
+## 03  First launch
 
-Partif follows the system on first launch: Simplified Chinese → Chinese; all other languages → English. Use **partif → Language → English** or **简体中文** to switch immediately. The choice is stored locally.
+If macOS cannot verify the developer, check the download first. Only if you trust the app and accept the risk, follow [Apple’s instructions](https://support.apple.com/en-us/102445). After trying to open Partif, go to **System Settings → Privacy & Security** and look for **Open Anyway** for this app. The diagram shows where to look.
 
-## First safe test
+![The app-specific Open Anyway option in System Settings](security-en.svg)
 
-1. Choose **Try Sample**. The sample is fictional.
-2. Enter `Hide email addresses and file paths, keep error codes.`
-3. Run the instruction and wait for the local checks.
-4. Stop screen sharing before opening **Preview Output**.
-5. Confirm that error code E407 is readable and the email and path rows are fully covered.
-6. Inspect the entire output, not only detected boxes. Save a new copy only after review.
+**Stop if macOS reports damage, malware or harm, or if the option is missing.** Do not remove quarantine or disable system protections. Managed Macs may block installation.
 
-![RC17 task layout using fictional data; controls occupy the same layout in the candidate](tasks.png)
+## 04  Choose a language and try a sample
 
-## Uninstall
+Partif starts in Simplified Chinese on Chinese systems and English otherwise. Use **partif → 语言 → English** or **partif → Language → 简体中文** to switch. Some advanced prompts and examples remain in Chinese.
 
-Quit Partif and move the app to Trash. The language and style preferences are stored in the app's local defaults container. Saved outputs are ordinary files in locations you selected and are not removed automatically.
+![English task screen with a fictional support sample](tasks-en.png)
 
+Stop screen sharing. Click **Try Sample**, press Return, then choose **Preview & Copy**. Make sure E407 is readable and both the email and file path are covered. The initial card is an illustration. Always check the actual output.
+
+For a PNG, choose **Reveal Areas → Chat Demo → Select Both Status Messages → Preview Actual Output**. Inspect every edge before confirming. **Save PNG…** writes evidence.png to a new subfolder. Everything inside a box stays visible. Review every copy before sharing.

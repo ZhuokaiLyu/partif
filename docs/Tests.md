@@ -6,7 +6,7 @@
 
 The manual `Bilingual macOS candidate` Actions workflow builds all three programs on GitHub's standard macOS runner, runs the packaged self-test and existing test script, and checks bilingual CLI help. Its result must be read from GitHub before citing it. Full release approval still requires the real-Mac checklist in [Release.md](Release.md).
 
-RC17 的 Tests/window.sh 会短暂打开本地窗口，用虚构消息核对跨窗口选取、另存、确认失效和任务保留。Tests/evidence.sh 独立检查 PNG 结构、选区、剪贴板和失败路径。
+RC18 的 Tests/window.sh 会短暂打开本地窗口，用虚构消息核对跨窗口选取、另存、确认失效和任务保留。Tests/evidence.sh 独立检查 PNG 结构、选区、剪贴板和失败路径。
 
 从源码根目录运行。需要登录的 macOS 图形会话、Swift 工具链及用于生成测试文档和独立解析成品的 Python 环境。应用本身不依赖 Python。测试只应在独立的、空的 QA 目录运行，脚本会重建固定名称的测试样本。下列命令使用同一套临时样本。除手动配置开发依赖外，不需连接外部服务。
 
@@ -15,6 +15,8 @@ export QA_DIR="$(mktemp -d)"
 # Use a Python 3 environment with Pillow, numpy, reportlab and pypdf.
 export PYTHON=python3
 bash Tests/run.sh
+driver=Tests/LanguageTests.swift bash Tests/window.sh
+"$PYTHON" Tests/english.py ../build/partif-cli
 bash Tests/screens.sh --clipboard-test --vision-test
 bash Tests/vision.sh
 bash Tests/scenes.sh

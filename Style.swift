@@ -312,8 +312,12 @@ final class Action: NSButton {
     case .plain, .segment: plate(b, tint, radius)
     }
     if isHighlighted && isEnabled { plate(b, C.ink.withAlphaComponent(0.09), radius) }
-    let size: CGFloat = b.height > 43 ? 15 : 13
+    var size: CGFloat = b.height > 43 ? 15 : 13
     let weight: NSFont.Weight = strong || active ? .semibold : .medium
+    if AppLanguage.isEnglish {
+      let available = b.width - (icon.isEmpty ? 10 : 30) - (keyHint.isEmpty ? 0 : 66)
+      while size > 10 && (title as NSString).size(withAttributes:[.font:NSFont.systemFont(ofSize:size,weight:weight)]).width > available { size -= 0.5 }
+    }
     let tw = ceil(
       (title as NSString).size(withAttributes: [
         .font: NSFont.systemFont(ofSize: size, weight: weight)
@@ -707,4 +711,9 @@ extension Finish {
     }
     NSGraphicsContext.restoreGraphicsState()
   }
+}
+
+/// Bilingual prompts with runtime counts. Keep file contents and identifiers intact.
+func localizedPrompt(_ chinese: String, _ english: String) -> String {
+  AppLanguage.isEnglish ? english : chinese
 }

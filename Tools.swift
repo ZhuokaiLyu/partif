@@ -6,11 +6,11 @@ final class RuleOptions: TopView {
   let words = NSTextView()
   let style = NSPopUpButton()
   let color = NSPopUpButton()
-  let template = NSButton(checkboxWithTitle: "叠加当前页的遮挡位置（仅同尺寸）", target: nil, action: nil)
+  let template = NSButton(checkboxWithTitle: localizedPrompt("叠加当前页的遮挡位置（仅同尺寸）", "Also mask these positions on same-size pages"), target: nil, action: nil)
   init(policy: Policy, canUseTemplate: Bool, batch: Bool, finish: Finish) {
     super.init(frame: NSRect(x: 0, y: 0, width: 398, height: batch ? 340 : 300))
     for (n, k) in Kind.allCases.prefix(8).enumerated() {
-      let box = NSButton(checkboxWithTitle: k.rawValue, target: nil, action: nil)
+      let box = NSButton(checkboxWithTitle: T(k.rawValue), target: nil, action: nil)
       box.frame = NSRect(x: n % 2 * 195, y: n / 2 * 28, width: 190, height: 25)
       box.state = policy.kinds.contains(k) ? .on : .off
       addSubview(box)
@@ -20,10 +20,10 @@ final class RuleOptions: TopView {
     template.frame = NSRect(x: 0, y: 115, width: 395, height: 26)
     template.isEnabled = canUseTemplate
     addSubview(template)
-    let note = NSTextField(labelWithString: "自定义词 · 每行一个或用逗号分隔")
+    let note = NSTextField(labelWithString: T("自定义词 · 每行一个或用逗号分隔"))
     note.frame = NSRect(x: 0, y: 155, width: 267, height: 24)
     addSubview(note)
-    let load = NSButton(title: "从 TXT 导入", target: self, action: #selector(importList))
+    let load = NSButton(title: localizedPrompt("从 TXT 导入", "Import TXT"), target: self, action: #selector(importList))
     load.frame = NSRect(x: 270, y: 148, width: 128, height: 32)
     addSubview(load)
     let sc = NSScrollView(frame: NSRect(x: 0, y: 185, width: 397, height: 83))
@@ -44,22 +44,22 @@ final class RuleOptions: TopView {
     words.string = policy.words.joined(separator: "\n")
     sc.documentView = words
     addSubview(sc)
-    let hint = NSTextField(labelWithString: "本次使用，退出后不保留。命中敏感词将遮住整行。")
+    let hint = NSTextField(labelWithString: T("本次使用，退出后不保留。命中敏感词将遮住整行。"))
     hint.frame = NSRect(x: 0, y: 271, width: 396, height: 24)
     hint.textColor = .secondaryLabelColor
     hint.font = .systemFont(ofSize: 12)
     addSubview(hint)
     if batch {
-      let title = NSTextField(labelWithString: "批次遮挡样式")
+      let title = NSTextField(labelWithString: T("批次遮挡样式"))
       title.frame = CGRect(x: 0, y: 304, width: 125, height: 23)
       addSubview(title)
       style.frame = CGRect(x: 126, y: 300, width: 168, height: 30)
       style.addItems(
-        withTitles: Finish.allCases.map { $0.scene + " · " + ($0 == .solid ? "纯色" : $0.rawValue) })
+        withTitles: Finish.allCases.map { AppLanguage.isEnglish ? T($0.rawValue) : $0.scene + " · " + ($0 == .solid ? "纯色" : $0.rawValue) })
       style.selectItem(at: Texture.allCases.firstIndex(of: finish.texture) ?? 0)
       color.frame = CGRect(x: 298, y: 300, width: 98, height: 30)
-      color.addItems(withTitles: Ink.palette.map { $0.name })
-      color.selectItem(withTitle: finish.ink.name)
+      color.addItems(withTitles: Ink.palette.map { T($0.name) })
+      color.selectItem(withTitle: T(finish.ink.name))
       color.setAccessibilityLabel("批量颜色")
       addSubview(color)
       addSubview(style)
@@ -92,15 +92,15 @@ extension Desk {
     let options = RuleOptions(
       policy: rules, canUseTemplate: canTemplate, batch: batch, finish: finish)
     let panel = NSAlert()
-    panel.messageText = batch ? "批量生成待复核副本" : "离线识别设置"
+    panel.messageText = batch ? localizedPrompt("批量生成待复核副本", "Create Batch Drafts") : localizedPrompt("离线识别设置", "Local Detection")
     panel.informativeText =
       batch
-      ? "批处理不使用必留区。尺寸不符、整行定位冲突、空选区、PDF 批注或复扫仍有匹配时会跳过。固定位置不会跟随内容，局部框和图形可能错位，请逐份核对。"
-      : "应用到本文件的所有保留页。跳过「只公开框内」页。建议补画未识别的区域，右键可以移除误选框。"
+      ? localizedPrompt("批处理不使用必留区。尺寸不符、整行定位冲突、空选区、PDF 批注或复扫仍有匹配时会跳过。固定位置不会跟随内容，局部框和图形可能错位，请逐份核对。", "Batch ignores required areas. Size mismatch, row conflicts, missing masks, PDF annotations or residual matches can block copies. Fixed boxes do not follow content. Check each file.")
+      : localizedPrompt("应用到本文件的所有保留页。跳过「只公开框内」页。建议补画未识别的区域，右键可以移除误选框。", "Applies to all included pages except Reveal Inside pages. Add missed areas manually. Right-click to remove a mask.")
     panel.addButton(withTitle: batch ? "选择输出文件夹…" : "保存设置")
     panel.addButton(withTitle: "取消")
     panel.accessoryView = options
-    while panel.runModal() == .alertFirstButtonReturn {
+    while panel.partifRunModal() == .alertFirstButtonReturn {
       do {
         var next = Policy()
         next.kinds = Set(options.toggles.compactMap { $0.1.state == .on ? $0.0 : nil })
@@ -301,9 +301,9 @@ extension Desk {
     p.allowsMultipleSelection = true
     p.canChooseDirectories = true
     p.canChooseFiles = true
-    p.title = "选择多份文件或文件夹"
-    p.prompt = "添加到批次"
-    p.message = "文件夹只处理第一层支持的文件，不扫描隐藏文件、子目录或符号链接。"
+    p.title = T("选择多份文件或文件夹")
+    p.prompt = T("添加到批次")
+    p.message = T("文件夹只处理第一层支持的文件，不扫描隐藏文件、子目录或符号链接。")
     if p.runModal() == .OK { startBatch(p.urls) }
   }
   func startBatch(_ selected: [URL]) {
@@ -344,8 +344,8 @@ extension Desk {
       panel.canChooseFiles = false
       panel.canChooseDirectories = true
       panel.canCreateDirectories = true
-      panel.message = "为 \(files.count) 份文件建立新的「待复核」子文件夹，请选择未同步的本地位置。"
-      panel.prompt = "开始处理"
+      panel.message = localizedPrompt("为 \(files.count) 份文件建立新的「待复核」子文件夹，请选择未同步的本地位置。", "Choose an unsynced local folder for \(files.count) drafts in a new subfolder.")
+      panel.prompt = T("开始处理")
       guard panel.runModal() == .OK, let dir = panel.url else { return }
       if dir.startAccessingSecurityScopedResource() { access.append(dir) }
       let dest = dir.appendingPathComponent(

@@ -1,12 +1,12 @@
 # Partif · 在 Mac 上离线打码
 
-> 这是完整中文说明。当前 `feature/partif-bilingual-rc18` 为中英双语源码候选，尚未完成真实 Mac 验收，也没有发布 RC18 安装包。[English README](README.md) · [英文安装说明](docs/Install.en.md)。现有 RC17 下载保持不变。
+> [English](README.md) · [英文安装指南](docs/Install.en.md) · 在 partif 菜单的「语言 / Language」里切换简体中文和英文。
 
 自动遮住截图里的邮箱、路径与电话，保留要发给对方的错误码。也可以只选几段内容，拼成一张图。
 
-**[下载 Mac 桌面完整版](https://github.com/ZhuokaiLyu/partif/releases/download/v5.1.0-rc.17/Partif-5.1.0-rc.17-arm64.dmg)**　·　[图文安装](docs/Install.md)　·　[全部下载与校验值](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.17)　·　[English](docs/English.md)
+**[下载 Mac 桌面完整版](https://github.com/ZhuokaiLyu/partif/releases/download/v5.1.0-rc.18/Partif-5.1.0-rc.18-arm64.dmg)**　·　[图文安装](docs/Install.md)　·　[全部下载与校验值](https://github.com/ZhuokaiLyu/partif/releases/tag/v5.1.0-rc.18)　·　[English](docs/English.md)
 
-**5.1 RC17 · 试用版**　Apple 芯片 Mac，目标 macOS 14+，中文界面。无需注册或编译。临时签名，未获 Apple 公证，首次启动可能被拦截。建议先用示例试操作。自动处理可能漏遮或误遮，请核对成品后再分享。
+**5.1 RC18 · 试用版**　Apple 芯片 Mac，目标 macOS 14+，中英文界面，部分高级提示和样例仍为中文。无需注册或编译。临时签名，未获 Apple 公证，首次启动可能被拦截。建议先用示例试操作。自动处理可能漏遮或误遮，请核对成品后再分享。
 
 ![任务首页，左侧选择文件和输入指令，右侧展示虚构报错样例](docs/tasks.png)
 
@@ -144,7 +144,7 @@
 - **另存副本。** 先选好输入和保存位置，再开始屏幕协作。执行不会写入结果，⌘S 才将通过检查的部分存进新建的编号文件夹。失败的文件会单独列出。退出屏幕协作后，请逐页人工复核。
 - **脚本直接调用。** 可选的 partif-cli 通过标准输入接收 JSON，返回各文件的编号、匹配、状态及成功写入的副本名。省略 output 只试算。示例和退出码参见[命令行约定](docs/CLI.md)。
 
-partif 离线运行，使用 Apple Vision 和有限的中文指令规则。没有内置通用对话模型。Skydive 由用户另行启动，[其屏幕协作会看到桌面](https://openai.com/zh-Hans-CN/index/meet-skydive/)，可能包括系统文件面板。任务页隐藏输入文件名、原图和识别正文，不能隔离其他窗口。若需全程离线，请独立使用 partif。尚未在真实 Skydive 会话中验收。
+partif 离线运行，使用 Apple Vision 和有限的中英文指令规则。没有内置通用对话模型。Skydive 由用户另行启动，[其屏幕协作会看到桌面](https://openai.com/zh-Hans-CN/index/meet-skydive/)，可能包括系统文件面板。任务页隐藏输入文件名、原图和识别正文，不能隔离其他窗口。若需全程离线，请独立使用 partif。尚未在真实 Skydive 会话中验收。
 
 ## 按场景挑颜色和材质
 

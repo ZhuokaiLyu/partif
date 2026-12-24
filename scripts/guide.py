@@ -6,6 +6,7 @@ import re
 import sys
 
 docs = Path(__file__).resolve().parents[1] / "docs"
+english = sys.argv[2:] == ["en"]
 page = ['''<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
@@ -18,8 +19,10 @@ h2{margin:38px 0 12px;padding-top:22px;border-top:1px solid #ccdad3;font-size:24
 a{color:#006850;text-underline-offset:4px}strong{font-weight:650}img{width:100%;height:auto;border-radius:12px;display:block;margin:18px 0;break-inside:avoid}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#143931;color:#fafffa;padding:16px;border-radius:10px;font-size:15px}
 p{margin:.75em 0;overflow-wrap:anywhere}@media print{body{font-size:14px;padding:0}img{max-height:345px;object-fit:contain}}
-</style><header>PARTIF <span> / </span> MAC &nbsp; 5.1 RC17</header><main>''']
-for block in (docs/'Install.md').read_text().strip().split('\n\n'):
+</style><header>PARTIF <span> / </span> MAC &nbsp; 5.1 RC18</header><main>''']
+if english:
+    page[0] = page[0].replace('lang="zh-CN"', 'lang="en"').replace("在 Mac 上安装", "Install on macOS")
+for block in (docs/('Install.en.md' if english else 'Install.md')).read_text().strip().split('\n\n'):
     image = re.fullmatch(r'!\[(.*?)\]\(([\w.-]+)\)',block)
     if image:
         alt, name = image.groups()
